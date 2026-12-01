@@ -147,3 +147,22 @@ Temucraft.Talents.LingeringRage.SecondsPerRank = 2
 #        Default:     1
 
 Temucraft.SpellInfo.Enable = 1
+
+#
+#    Temucraft.Classes.AoECap
+#        Description: Target cap of the player AoE attacks that have one (Whirlwind and Bladestorm, Divine Storm,
+#                     Cleave, Hammer of the Righteous, Shadow Cleave). Applied at startup and on .reload config.
+#                     Chain spells and smart heals (Chain Lightning, Chain Heal, Multi-Shot, Circle of Healing,
+#                     Wild Growth...), crowd control and Death Knight spells keep their stock caps.
+#        Default:     20 - (as in retail)
+#                     0  - (no cap)
+#                     -1 - (off: the stock caps)
+
+Temucraft.Classes.AoECap = 20
+
+#
+#    Temucraft.Classes.AoECap.ExtraSpells
+#        Description: More spell IDs (comma separated) whose MaxAffectedTargets cap follows Temucraft.Classes.AoECap.
+#        Default:     "" - (none)
+
+Temucraft.Classes.AoECap.ExtraSpells = ""
