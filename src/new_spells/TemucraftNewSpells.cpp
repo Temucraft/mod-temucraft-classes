@@ -11,10 +11,10 @@
 //   know), same cooldown, level and diminishing returns.
 // - Slap: wakes a sleeping player, friend or foe (sleep effects, or lying down asleep); an enemy also takes your basic
 //   attack. 5% base mana, 30 sec cooldown, melee range. Every class that uses mana learns it.
-// - Later spells made learnable: Heroic Leap (warrior trainers, level 40, 45 sec), Redirect (rogue trainers, level 42:
-//   moves your combo points to the new target), Power Word: Barrier (discipline priests from level 60: the raid within
-//   10 yards takes 25% less damage for 10 sec, 3 min).
-// - Rune of Power (mage trainers, 50) and Call of the Pack (hunter trainers, 40): data only, see the README.
+// - Later spells made learnable: Heroic Leap (warrior trainers, level 17, 45 sec), Redirect (rogue trainers, level 18:
+//   moves your combo points to the new target), Power Word: Barrier (discipline priests from level 20: the raid within
+//   10 yards takes 25% less damage for 10 sec, 3 min). Levels follow the early spells rule (were 40, 42 and 60).
+// - Rune of Power (mage trainers, 19) and Call of the Pack (hunter trainers, 17): data only, see the README.
 
 #include "Config.h"
 #include "Player.h"
@@ -35,7 +35,7 @@ namespace
     bool steady = true;
     bool slap = true;
     bool barrier = true;
-    uint32 barrierLevel = 60;
+    uint32 barrierLevel = 20;
     std::unordered_map<uint32, uint32> copyOf;     // original -> copy
     std::unordered_set<uint32> copies;
 
@@ -75,7 +75,7 @@ namespace
             else if (!want.count(copy) && has)
                 p->removeSpell(copy, SPEC_MASK_ALL, false);
         }
-        // Power Word: Barrier: discipline priests (most talent points in the first tree) from level 60
+        // Power Word: Barrier: discipline priests (most talent points in the first tree) from level 20
         uint8 points[3] = { 0, 0, 0 };
         p->GetTalentTreePoints(points);
         bool const disc = p->getClass() == CLASS_PRIEST && (points[0] || points[1] || points[2]) && p->GetMostPointsTalentTree() == 0;
@@ -189,7 +189,7 @@ public:
         steady = sConfigMgr->GetOption<bool>("Temucraft.NewSpells.SteadyControl", true);
         slap = sConfigMgr->GetOption<bool>("Temucraft.NewSpells.Slap", true);
         barrier = sConfigMgr->GetOption<bool>("Temucraft.NewSpells.PowerWordBarrier", true);
-        barrierLevel = sConfigMgr->GetOption<uint32>("Temucraft.NewSpells.PowerWordBarrier.Level", 60);
+        barrierLevel = sConfigMgr->GetOption<uint32>("Temucraft.NewSpells.PowerWordBarrier.Level", 20);
     }
     void OnStartup() override { Build(); }
 };

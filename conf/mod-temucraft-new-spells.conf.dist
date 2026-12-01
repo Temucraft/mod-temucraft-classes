@@ -16,7 +16,7 @@
 #        Default:     1
 #
 #    Temucraft.NewSpells.PowerWordBarrier
-#        Description: Discipline priests from level 60 know Power Word: Barrier (raid within 10 yards: 25% less damage
+#        Description: Discipline priests from level 20 know Power Word: Barrier (raid within 10 yards: 25% less damage
 #                     for 10 sec, 3 min). Heroic Leap and Redirect are taught by trainers (SQL).
 #        Default:     1
 
@@ -26,7 +26,7 @@ Temucraft.NewSpells.PowerWordBarrier = 1
 
 #
 #    Temucraft.NewSpells.PowerWordBarrier.Level
-#        Description: Level at which Discipline priests get Power Word: Barrier.
-#        Default:     60
+#        Description: Level at which Discipline priests get Power Word: Barrier (early spells; it was 60).
+#        Default:     20
 
-Temucraft.NewSpells.PowerWordBarrier.Level = 60
+Temucraft.NewSpells.PowerWordBarrier.Level = 20

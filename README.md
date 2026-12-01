@@ -8,6 +8,7 @@ Class changes: new talents and their scripts, new racials, and reagents as a pla
 - **Racial bonuses at their best** (`Temucraft.Racials.BestBonuses`): every passive racial bonus at the strongest it ever was, versions combined (Cultivation +15 Herbalism and +25 Deftness), 29 racials the 3.3.5 client never had (Might of the Mountain, Touch of Elune, Plainsrunning, Jack of All Trades...). Table and details: [docs/racials.md](docs/racials.md).
 - **Starting pets:** new warlocks start with their Imp out. Older hunters and warlocks get theirs once on their next login (see below).
 - **Reagents as a choice:** 120 class spells have their reagents back; each player picks with `.temucraft reagents on|off` (server default in the config).
+- **Early spells** (rank A): class spells come earlier, the level 60 ones by level 20, and spells only class quests taught are also sold at the class trainer (see below).
 
 ## Install
 
@@ -29,6 +30,9 @@ Class changes: new talents and their scripts, new racials, and reagents as a pla
 | world | `spell_ranks`, `spell_proc`, `spell_script_names` | for the spells above (Swift Judgement 95259 uses the stock `spell_pal_judgement_of_light`: it judges the seal; its 1 min cooldown is its own) |
 | world | `creature_template` (+`_model`) | 601990 (Summon Hawk) |
 | characters | `mod_temucraft_character_setting` (setting `reagents`) | per character |
+| world | `trainer_spell` | class trainer levels (early spells); added rows carry `VerifiedBuild` -1811 (class tweaks) or -1812 (early spells) |
+| world | `quest_template` | `MinLevel` / `QuestLevel` of class quests that teach a spell (early spells) |
+| world | `mod_temucraft_early_spell_quest` | spell -> quests that teach it (early spells) |
 | characters | `mod_temucraft_classes_pet_grant` | one row per hunter or warlock already given its starting pet |
 | client | `Spell.dbc`, `Talent.dbc`, `SkillLineAbility.dbc` | the same rows |
 
@@ -71,6 +75,43 @@ to characters made before that, once, on login (`Temucraft.ClassChanges.Starting
   runs twice. New characters are only marked. Bots are skipped and not marked. A hunter that is dead or on a flight
   path gets it on a later login.
 - Delete a character's row to give it again.
+
+## Early spells
+
+Rank A of the early spells proposal (`_tools/early-spells-2026-11-26` in the Temucraft project), approved 2026-11-26,
+for the 9 classes (never Death Knight). `data/sql/db-world/base/mod_temucraft_early_spells.sql` is built by
+`tools/build_early_spells.py` from that proposal; change the tool or the proposal and run it again rather than editing it.
+
+- **Rule.** The level a spell is first learned: 1-9 halved (rounded up), 10 -> 5, 11-30 -> 11-15, 31-60 -> 16-20, above
+  60 kept. Later ranks: the same rule up to level 20; above 20 they come as many levels earlier as rank 1 moved, at most
+  10, never before the rank below them. A spell never comes before a spell it needs (trainer `ReqAbility`,
+  `spell_required`): Greater Blessing of Might and Wisdom therefore stay with the Blessing rank they need (50 and 52,
+  then each rank with its Blessing rank), and Nature's Grasp ranks 3-8 with their Entangling Roots rank.
+- **Trainers.** 1,665 class trainer rows change level (343 first ranks, 1,322 ranks). Each row only changes while it is
+  still at its stock level, so the file is safe to run again and later hand edits stay. Other files of this module
+  follow the same rule: Parachute and Totemic Recall 5, Heroic Leap 17, Redirect 18, Rune of Power 19, Call of the Pack
+  17; Power Word: Barrier 20, Stonewall Slam 13, Overloaded Blast ranks 16-70, Elune's Arrow ranks 13-71 (C++ and conf).
+- **Quest spells.** Class quests that teach a spell, and the class quests before them in their chain, start at the new
+  level (206 quests). The spells only those quests taught are also sold at the main class trainer from the new level
+  (16 spells, rows with `VerifiedBuild` -1812): Defensive Stance, Taunt, Sunder Armor (5), Berserker Stance (15),
+  Redemption (11), Tame Beast (5), Polymorph: Pig (20), Summon Voidwalker (5), Summon Succubus (13), Summon Felhunter
+  (15), Inferno (19), Ritual of Doom (20), Bear Form, Growl, Maul (5) and Cure Poison (12). Not sold: Summon Imp and the
+  hunter pet spells (given at the start), the first totems (their quests also give the totem item they need; only the
+  quest levels move), and the spells the trainer already teaches (class mounts, Intercept, Sense Undead, Aquatic Form,
+  Conjure Water, Charger, Dreadsteed).
+- **Quest skip** (`src/TemucraftEarlySpells.cpp`, `Temucraft.Classes.EarlySpells`, default 1). When a player learns one
+  of those spells another way (trainer, a bot's level up, a GM) and has none of its quests in the log or done, the
+  quests of their class and race that teach it are marked done without rewards, with the quests before them in the
+  chain, so later quests still unlock. Doing the quest gives nothing extra. The list is `mod_temucraft_early_spell_quest`.
+- **Class mounts** follow the rule: Summon Warhorse and Summon Felsteed at 13, Charger, Summon Charger and Dreadsteed at
+  17 at the trainer, their level 60 quests at 20. The trainer rows of Charger, Summon Charger and Dreadsteed still need
+  Journeyman Riding (33391), which this module does not move.
+- **Bots** get the same levels with `Playerbots.TemucraftEarlySpells` in our mod-playerbots fork; otherwise they learn
+  from the trainer lists like players.
+- **Off / revert.** With `Temucraft.Classes.EarlySpells = 0` the SQL still applies (levels and trainer rows); only the
+  quest skip is off. A full revert needs the stock trainer levels: run
+  `data/sql/optional/mod_temucraft_early_spells_revert.sql` by hand and remove `mod_temucraft_early_spells.sql` before
+  the next start (it is applied again when the server sees it changed).
 
 ## Requirements (forges, anvils, tools, soul shards)
 

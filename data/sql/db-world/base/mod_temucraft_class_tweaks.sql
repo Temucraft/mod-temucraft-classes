@@ -8,8 +8,8 @@ UPDATE `item_template` SET `stackable` = 99, `maxcount` = 0 WHERE `entry` = 6265
 UPDATE `item_template` SET `BuyPrice` = 1000, `SellPrice` = 250, `BagFamily` = 4 WHERE `entry` = 5565;
 UPDATE `item_template` SET `BuyPrice` = 2000, `SellPrice` = 500, `BagFamily` = 4 WHERE `entry` = 16583;
 
--- Totemic Recall is trained from level 10, for 10 silver.
-UPDATE `trainer_spell` SET `ReqLevel` = 10, `MoneyCost` = 1000 WHERE `SpellId` = 36936;
+-- Totemic Recall is trained from level 5 (early spells; was 10), for 10 silver.
+UPDATE `trainer_spell` SET `ReqLevel` = 5, `MoneyCost` = 1000 WHERE `SpellId` = 36936;
 
 -- Ritual of Doom: the warlock and 2 helpers are enough, and nobody is sacrificed.
 UPDATE `gameobject_template` SET `Data0` = 3, `Data4` = 0, `Data5` = 0 WHERE `entry` = 177193;
@@ -31,9 +31,11 @@ JOIN (
 ) p
 WHERE ts.`SpellId` IN (196, 197, 198, 199, 200, 201, 202, 227, 264, 266, 1180, 2567, 5011, 15590);
 
--- Parachute: every class trainer teaches it from level 10, for 10 silver. Its cooldown shrinks with level (config).
+-- Parachute: every class trainer teaches it from level 5 (early spells; was 10), for 10 silver. Its cooldown shrinks
+-- with level (config). The UPDATE moves rows an older run added at 10.
 INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
-SELECT `Id`, 55001, 1000, 0, 0, 0, 0, 0, 10, -1811 FROM `trainer` WHERE `Type` = 0;
+SELECT `Id`, 55001, 1000, 0, 0, 0, 0, 0, 5, -1811 FROM `trainer` WHERE `Type` = 0;
+UPDATE `trainer_spell` SET `ReqLevel` = 5 WHERE `SpellId` = 55001 AND `VerifiedBuild` = -1811 AND `ReqLevel` = 10;
 -- The stock script on it (spell_item_flexweave_underlay) refuses the cast unless you are already falling; ours lets
 -- it be opened before a jump too (the slow fall ends when you land).
 DELETE FROM `spell_script_names` WHERE `spell_id` = 55001 AND `ScriptName` IN ('spell_item_flexweave_underlay', 'spell_temucraft_parachute');

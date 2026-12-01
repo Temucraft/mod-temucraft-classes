@@ -54,9 +54,9 @@
 #        Default:     1
 #
 #    Temucraft.ClassTweaks.Parachute
-#        Description: Parachute (every class trainer teaches it from level 10): its cooldown by level, as
+#        Description: Parachute (every class trainer teaches it from level 5): its cooldown by level, as
 #                     "level:seconds" steps. The highest step reached counts. Empty = the spell's own 1 minute.
-#        Default:     "10:600 20:480 30:360 40:240 50:120 60:60"
+#        Default:     "5:600 20:480 30:360 40:240 50:120 60:60"
 #
 #    Temucraft.ClassTweaks.Parachute.ReadyMinutes
 #        Description: Parachute in two phases: pressed on the ground it is "ready" for this many minutes (no slow
@@ -76,7 +76,7 @@ Temucraft.ClassTweaks.AnyArmor = 1
 Temucraft.ClassTweaks.RaidWideAuras = 1
 Temucraft.ClassTweaks.BuffMinutes = 60
 Temucraft.ClassTweaks.HappyPets = 1
-Temucraft.ClassTweaks.Parachute = "10:600 20:480 30:360 40:240 50:120 60:60"
+Temucraft.ClassTweaks.Parachute = "5:600 20:480 30:360 40:240 50:120 60:60"
 Temucraft.ClassTweaks.Parachute.ReadyMinutes = 5
 
 #
@@ -253,10 +253,10 @@ Temucraft.ClassReworks.SliceAndDiceBleeds.Milliseconds = 1000
 
 #
 #    Temucraft.NewClassSpells.StonewallSlam.Level
-#        Description: Level at which shamans learn Stonewall Slam.
-#        Default:     20
+#        Description: Level at which shamans learn Stonewall Slam (early spells; it was 20).
+#        Default:     13
 
-Temucraft.NewClassSpells.StonewallSlam.Level = 20
+Temucraft.NewClassSpells.StonewallSlam.Level = 13
 
 #
 #    Temucraft.ClassTweaks.SpellFirst

@@ -17,14 +17,14 @@ items that stayed as they were in 3.3.5a. Everything happens on the server: no c
 | **Soul Shards stack to 99**, with no limit on how many you carry | Warlocks | SQL |
 | **Infernal Stone** costs 10 silver, **Demonic Figurine** 20 silver; both fit in soul bags | Warlocks | SQL |
 | **Ritual of Doom** needs the warlock and 2 helpers (not 4) and nobody is sacrificed | Warlocks | SQL |
-| **Totemic Recall** is trained at level 10 (not 30) for 10 silver | Shamans | SQL |
+| **Totemic Recall** is trained at level 5 (not 30; early spells) for 10 silver | Shamans | SQL |
 | **Bows for night elf priests**: they learn Bows and Shoot, like the priestesses of the moon | Night elf priests | `NightElfPriestBows` |
 | **Any weapon for anyone**: weapon masters teach every weapon and Dual Wield to every race and class (also Dual Wield without the shaman talent); a ranged weapon comes with the attack your class gets with it (Shoot, Throw, or another module's Auto Shot), else Shoot | Everyone | `AnyWeapon` (+ SQL) |
 | **Any armor for anyone**: cloth, leather, mail (40), plate (40) and shields (with Block) | Everyone | `AnyArmor` (+ SQL) |
 | **Raid-wide auras**: class auras, shouts, totems and party auras from talents reach the whole raid (heals stay party-wide) | Everyone | `RaidWideAuras` |
 | **Hour-long buffs**: friendly class buffs of 10 or 30 minutes last an hour | Everyone | `BuffMinutes` |
 | **Happy pets**: hunter pets never get unhappy, no feeding needed | Hunters | `HappyPets` |
-| **Parachute**: every class trainer teaches it from level 10; its cooldown is 10 minutes at 10, 8 at 20, 6 at 30, 4 at 40, 2 at 50 and 1 minute from 60 (`10:600 20:480 30:360 40:240 50:120 60:60`, the text of the release patch-T tooltip). Two phases: pressed on the ground it is ready for 5 minutes (no slow fall, no cooldown yet, right-click cancels it) and opens by itself when you start to fall (half a second down and below where the fall started, or 3 yards down; a jump doesn't open it); then slow fall for 30 sec or until you land or swim, and the cooldown starts. Pressed while falling it opens at once. `tools/client_parachute_text.py <Spell.dbc>` puts the tooltip and buff text into the client's Spell.dbc (PTR patch-T) | Everyone | `Parachute`, `Parachute.ReadyMinutes` (+ SQL) |
+| **Parachute**: every class trainer teaches it from level 5 (early spells); its cooldown is 10 minutes from 5, 8 at 20, 6 at 30, 4 at 40, 2 at 50 and 1 minute from 60 (`5:600 20:480 30:360 40:240 50:120 60:60`, the text of the release patch-T tooltip). Two phases: pressed on the ground it is ready for 5 minutes (no slow fall, no cooldown yet, right-click cancels it) and opens by itself when you start to fall (half a second down and below where the fall started, or 3 yards down; a jump doesn't open it); then slow fall for 30 sec or until you land or swim, and the cooldown starts. Pressed while falling it opens at once. `tools/client_parachute_text.py <Spell.dbc>` puts the tooltip and buff text into the client's Spell.dbc (PTR patch-T) | Everyone | `Parachute`, `Parachute.ReadyMinutes` (+ SQL) |
 
 Tooltips still show the stock texts (Shadowmeld's "2 min cooldown", Parachute's "1 min", Ritual of Doom's "4
 additional party members", "party" on raid-wide auras, 30 minute buff durations). The cooldown bar and buff timers do
@@ -118,10 +118,10 @@ Copy the module into `modules/`, re-run CMake and build. No tables (the world SQ
 Spells 96400-96405 (`tools/build_class_change_spells.py`, server `spell_dbc` and client Spell.dbc in patch-T).
 
 ## New class spells (TemucraftNewClassSpells.cpp, `Temucraft.NewClassSpells.*`)
-- Mages: **Overloaded Blast** (ranks 32-80): instant Arcane damage, 8 sec cooldown, only while Overloaded (5 sec after
+- Mages: **Overloaded Blast** (ranks 16-70): instant Arcane damage, 8 sec cooldown, only while Overloaded (5 sec after
   one of your spells is fully or partly resisted), can't be resisted.
-- Night elf priests with a bow: **Elune's Arrow** (ranks 20-78): weapon damage plus Fire, 10 sec cooldown.
-- Shamans with a shield: **Stonewall Slam** (20): taunt, 5 yd, 10 sec cooldown.
+- Night elf priests with a bow: **Elune's Arrow** (ranks 13-71): weapon damage plus Fire, 10 sec cooldown.
+- Shamans with a shield: **Stonewall Slam** (13): taunt, 5 yd, 10 sec cooldown.
 Spells 100110-100126 (`tools/build_new_spells.py`, server `spell_dbc` and client Spell.dbc in patch-T). Learned
 automatically at the level of each rank.
 

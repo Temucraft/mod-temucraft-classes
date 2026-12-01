@@ -64,7 +64,7 @@ namespace
         uint32 parachuteReadyMs = 5 * MINUTE * IN_MILLISECONDS;   // Parachute ready (two phases); 0 = opens at once
     } settings;
 
-    // Parachute (taught by every class trainer from level 10): its cooldown shrinks as the player levels.
+    // Parachute (taught by every class trainer from level 5): its cooldown shrinks as the player levels.
     constexpr uint32 SPELL_PARACHUTE = 55001;
 
     // The healing ticks of Tranquility, ranks 1-7.
@@ -306,7 +306,7 @@ namespace
         }
 
         settings.parachute.clear();
-        std::string steps = sConfigMgr->GetOption<std::string>("Temucraft.ClassTweaks.Parachute", "10:600 20:480 30:360 40:240 50:120 60:60");
+        std::string steps = sConfigMgr->GetOption<std::string>("Temucraft.ClassTweaks.Parachute", "5:600 20:480 30:360 40:240 50:120 60:60");
         std::replace(steps.begin(), steps.end(), ',', ' ');
         std::istringstream stepIn(steps);
         std::string step;

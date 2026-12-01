@@ -18,18 +18,18 @@ on Hands hand icon. Every class that uses mana knows it.
 
 ## Later spells made learnable
 
-- **Heroic Leap** (warriors, level 40 at warrior trainers): leap to a spot and slam nearby enemies, stunning them;
+- **Heroic Leap** (warriors, level 17 at warrior trainers): leap to a spot and slam nearby enemies, stunning them;
   45 second cooldown.
-- **Redirect** (rogues, level 42 at rogue trainers): moves your combo points to your new target; 1 minute cooldown.
-- **Power Word: Barrier** (discipline priests from level 60, learned with the spec): everyone in your party or raid
+- **Redirect** (rogues, level 18 at rogue trainers): moves your combo points to your new target; 1 minute cooldown.
+- **Power Word: Barrier** (discipline priests from level 20, learned with the spec): everyone in your party or raid
   within 10 yards takes 25% less damage and suffers less spell pushback for 10 seconds; 3 minute cooldown, 15% base
   mana.
 
 New ones from the same idea:
 
-- **Rune of Power** (mages, level 50 at mage trainers): places a rune on the ground for 30 seconds; you and allies
+- **Rune of Power** (mages, level 19 at mage trainers): places a rune on the ground for 30 seconds; you and allies
   standing within 4 yards deal 10% more spell damage. 45 second cooldown.
-- **Call of the Pack** (hunters, level 40 at hunter trainers): party and raid members within 25 yards run 40% faster
+- **Call of the Pack** (hunters, level 17 at hunter trainers): party and raid members within 25 yards run 40% faster
   for 8 seconds (no daze). 5 minute cooldown.
 
 Heroic Leap, Redirect and Power Word: Barrier are spells the client already has; their rows are changed in `spell_dbc` and the client's Spell.dbc (cooldowns,

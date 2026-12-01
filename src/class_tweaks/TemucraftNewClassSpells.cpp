@@ -6,10 +6,12 @@
  */
 
 // New class spells (rows from tools/build_new_spells.py), learned by level like trainer spells:
-// - Mages: Overloaded Blast (ranks from 32 to 80). A spell of yours that is fully or partly resisted makes you
+// - Mages: Overloaded Blast (ranks from 16 to 70; early spells, were 32 to 80). A spell of yours that is fully or partly resisted makes you
 //   Overloaded for 5 sec; Overloaded Blast is only usable then, can't be resisted, and uses the Overloaded state up.
-// - Night elf priests with a bow: Elune's Arrow (ranks from 20 to 78), weapon damage plus Fire.
-// - Shamans with a shield: Stonewall Slam (20), a taunt.
+// - Night elf priests with a bow: Elune's Arrow (ranks from 13 to 71; were 20 to 78), weapon damage plus Fire.
+// - Shamans with a shield: Stonewall Slam (13; was 20), a taunt.
+// Levels follow the early spells rule (rank A): rank 1 on the 1-60 -> 1-20 curve, later ranks earlier by as much as
+// rank 1 moved, at most 10 levels.
 // Switch: Temucraft.NewClassSpells.Enable (and one per spell).
 
 #include "Config.h"
@@ -31,12 +33,12 @@ namespace
     uint32 spellFirst = DEFAULT_FIRST;
     uint32 Id(uint32 defaultId) { return defaultId - DEFAULT_FIRST + spellFirst; }
     constexpr uint32 SPELL_OVERLOADED = 100117, SPELL_OVERLOAD_SENSE = 100118, SPELL_STONEWALL_SLAM = 100126;
-    std::array<std::pair<uint8, uint32>, 7> const BLAST = { { { 32, 100110 }, { 40, 100111 }, { 48, 100112 }, { 56, 100113 },
-                                                              { 64, 100114 }, { 72, 100115 }, { 80, 100116 } } };
-    std::array<std::pair<uint8, uint32>, 7> const ARROW = { { { 20, 100119 }, { 32, 100120 }, { 44, 100121 }, { 58, 100122 },
-                                                              { 66, 100123 }, { 72, 100124 }, { 78, 100125 } } };
+    std::array<std::pair<uint8, uint32>, 7> const BLAST = { { { 16, 100110 }, { 30, 100111 }, { 38, 100112 }, { 46, 100113 },
+                                                              { 54, 100114 }, { 62, 100115 }, { 70, 100116 } } };
+    std::array<std::pair<uint8, uint32>, 7> const ARROW = { { { 13, 100119 }, { 25, 100120 }, { 37, 100121 }, { 51, 100122 },
+                                                              { 59, 100123 }, { 65, 100124 }, { 71, 100125 } } };
 
-    struct Settings { bool enable = true, blast = true, arrow = true, slam = true; uint32 slamLevel = 20; } cfg;
+    struct Settings { bool enable = true, blast = true, arrow = true, slam = true; uint32 slamLevel = 13; } cfg;
 
     template<size_t N>
     void LearnRanks(Player* p, std::array<std::pair<uint8, uint32>, N> const& ranks)
@@ -86,7 +88,7 @@ public:
         cfg.arrow = sConfigMgr->GetOption<bool>("Temucraft.NewClassSpells.ElunesArrow", true);
         cfg.slam = sConfigMgr->GetOption<bool>("Temucraft.NewClassSpells.StonewallSlam", true);
         spellFirst = sConfigMgr->GetOption<uint32>("Temucraft.NewClassSpells.SpellFirst", DEFAULT_FIRST);
-        cfg.slamLevel = sConfigMgr->GetOption<uint32>("Temucraft.NewClassSpells.StonewallSlam.Level", 20);
+        cfg.slamLevel = sConfigMgr->GetOption<uint32>("Temucraft.NewClassSpells.StonewallSlam.Level", 13);
     }
 };
 

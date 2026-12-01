@@ -166,3 +166,18 @@ Temucraft.Classes.AoECap = 20
 #        Default:     "" - (none)
 
 Temucraft.Classes.AoECap.ExtraSpells = ""
+
+#
+#    Temucraft.Classes.EarlySpells
+#        Description: Early spells (rank A). Class spells come earlier (level 60 spells by 20) and the spells only class
+#                     quests taught are also sold at the class trainer; both are SQL (mod_temucraft_early_spells.sql)
+#                     and stay with 0. With 1, learning such a spell another way (trainer, bots, GM) marks its class
+#                     quests and the quests before them done, without rewards, so later quests still unlock. Bots get
+#                     the same levels with Playerbots.TemucraftEarlySpells (playerbots.conf).
+#                     A full revert needs the stock trainer levels back: run
+#                     data/sql/optional/mod_temucraft_early_spells_revert.sql by hand and remove
+#                     data/sql/db-world/base/mod_temucraft_early_spells.sql before the next start.
+#        Default:     1 - (on)
+#                     0 - (no quest marking; the SQL still applies)
+
+Temucraft.Classes.EarlySpells = 1
