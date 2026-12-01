@@ -1685,37 +1685,37 @@ DROP TEMPORARY TABLE `tmp_temucraft_early_spells`;
 -- 2) Spells only quests taught are also sold at the main class trainer, from the new level (rows marked VerifiedBuild
 --    -1812). The quests still teach them; learning one at the trainer marks its quests done (TemucraftEarlySpells.cpp).
 INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
-SELECT DISTINCT ts.`TrainerId`, 71, 600, 0, 0, 0, 0, 0, 5, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 1 WHERE ts.`SpellId` = 284; -- Warrior Defensive Stance
+SELECT DISTINCT ts.`TrainerId`, 71, 600, 0, 0, 0, 0, 0, 5, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 1 WHERE ts.`SpellId` = 284 AND ts.`VerifiedBuild` <> -1812; -- Warrior Defensive Stance
 INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
-SELECT DISTINCT ts.`TrainerId`, 355, 600, 0, 0, 0, 0, 0, 5, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 1 WHERE ts.`SpellId` = 284; -- Warrior Taunt
+SELECT DISTINCT ts.`TrainerId`, 355, 600, 0, 0, 0, 0, 0, 5, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 1 WHERE ts.`SpellId` = 284 AND ts.`VerifiedBuild` <> -1812; -- Warrior Taunt
 INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
-SELECT DISTINCT ts.`TrainerId`, 2458, 8000, 0, 0, 0, 0, 0, 15, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 1 WHERE ts.`SpellId` = 284; -- Warrior Berserker Stance
+SELECT DISTINCT ts.`TrainerId`, 2458, 8000, 0, 0, 0, 0, 0, 15, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 1 WHERE ts.`SpellId` = 284 AND ts.`VerifiedBuild` <> -1812; -- Warrior Berserker Stance
 INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
-SELECT DISTINCT ts.`TrainerId`, 7386, 600, 0, 0, 0, 0, 0, 5, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 1 WHERE ts.`SpellId` = 284; -- Warrior Sunder Armor
+SELECT DISTINCT ts.`TrainerId`, 7386, 600, 0, 0, 0, 0, 0, 5, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 1 WHERE ts.`SpellId` = 284 AND ts.`VerifiedBuild` <> -1812; -- Warrior Sunder Armor
 INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
-SELECT DISTINCT ts.`TrainerId`, 7328, 800, 0, 0, 0, 0, 0, 11, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 2 WHERE ts.`SpellId` = 633; -- Paladin Redemption
+SELECT DISTINCT ts.`TrainerId`, 7328, 800, 0, 0, 0, 0, 0, 11, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 2 WHERE ts.`SpellId` = 633 AND ts.`VerifiedBuild` <> -1812; -- Paladin Redemption
 INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
-SELECT DISTINCT ts.`TrainerId`, 1515, 600, 0, 0, 0, 0, 0, 5, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 3 WHERE ts.`SpellId` = 136; -- Hunter Tame Beast
+SELECT DISTINCT ts.`TrainerId`, 1515, 600, 0, 0, 0, 0, 0, 5, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 3 WHERE ts.`SpellId` = 136 AND ts.`VerifiedBuild` <> -1812; -- Hunter Tame Beast
 INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
-SELECT DISTINCT ts.`TrainerId`, 28272, 42000, 0, 0, 0, 0, 0, 20, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 8 WHERE ts.`SpellId` = 10; -- Mage Polymorph
+SELECT DISTINCT ts.`TrainerId`, 28272, 42000, 0, 0, 0, 0, 0, 20, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 8 WHERE ts.`SpellId` = 10 AND ts.`VerifiedBuild` <> -1812; -- Mage Polymorph
 INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
-SELECT DISTINCT ts.`TrainerId`, 691, 8000, 0, 0, 0, 0, 0, 15, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 9 WHERE ts.`SpellId` = 126; -- Warlock Summon Felhunter
+SELECT DISTINCT ts.`TrainerId`, 691, 8000, 0, 0, 0, 0, 0, 15, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 9 WHERE ts.`SpellId` = 126 AND ts.`VerifiedBuild` <> -1812; -- Warlock Summon Felhunter
 INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
-SELECT DISTINCT ts.`TrainerId`, 697, 600, 0, 0, 0, 0, 0, 5, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 9 WHERE ts.`SpellId` = 126; -- Warlock Summon Voidwalker
+SELECT DISTINCT ts.`TrainerId`, 697, 600, 0, 0, 0, 0, 0, 5, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 9 WHERE ts.`SpellId` = 126 AND ts.`VerifiedBuild` <> -1812; -- Warlock Summon Voidwalker
 INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
-SELECT DISTINCT ts.`TrainerId`, 712, 2200, 0, 0, 0, 0, 0, 13, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 9 WHERE ts.`SpellId` = 126; -- Warlock Summon Succubus
+SELECT DISTINCT ts.`TrainerId`, 712, 2200, 0, 0, 0, 0, 0, 13, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 9 WHERE ts.`SpellId` = 126 AND ts.`VerifiedBuild` <> -1812; -- Warlock Summon Succubus
 INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
-SELECT DISTINCT ts.`TrainerId`, 1122, 28000, 0, 0, 0, 0, 0, 19, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 9 WHERE ts.`SpellId` = 126; -- Warlock Inferno
+SELECT DISTINCT ts.`TrainerId`, 1122, 28000, 0, 0, 0, 0, 0, 19, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 9 WHERE ts.`SpellId` = 126 AND ts.`VerifiedBuild` <> -1812; -- Warlock Inferno
 INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
-SELECT DISTINCT ts.`TrainerId`, 18540, 42000, 0, 0, 0, 0, 0, 20, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 9 WHERE ts.`SpellId` = 126; -- Warlock Ritual of Doom
+SELECT DISTINCT ts.`TrainerId`, 18540, 42000, 0, 0, 0, 0, 0, 20, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 9 WHERE ts.`SpellId` = 126 AND ts.`VerifiedBuild` <> -1812; -- Warlock Ritual of Doom
 INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
-SELECT DISTINCT ts.`TrainerId`, 5487, 600, 0, 0, 0, 0, 0, 5, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 11 WHERE ts.`SpellId` = 99; -- Druid Bear Form
+SELECT DISTINCT ts.`TrainerId`, 5487, 600, 0, 0, 0, 0, 0, 5, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 11 WHERE ts.`SpellId` = 99 AND ts.`VerifiedBuild` <> -1812; -- Druid Bear Form
 INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
-SELECT DISTINCT ts.`TrainerId`, 6795, 600, 0, 0, 0, 0, 0, 5, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 11 WHERE ts.`SpellId` = 99; -- Druid Growl
+SELECT DISTINCT ts.`TrainerId`, 6795, 600, 0, 0, 0, 0, 0, 5, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 11 WHERE ts.`SpellId` = 99 AND ts.`VerifiedBuild` <> -1812; -- Druid Growl
 INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
-SELECT DISTINCT ts.`TrainerId`, 6807, 600, 0, 0, 0, 0, 0, 5, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 11 WHERE ts.`SpellId` = 99; -- Druid Maul
+SELECT DISTINCT ts.`TrainerId`, 6807, 600, 0, 0, 0, 0, 0, 5, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 11 WHERE ts.`SpellId` = 99 AND ts.`VerifiedBuild` <> -1812; -- Druid Maul
 INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
-SELECT DISTINCT ts.`TrainerId`, 8946, 1200, 0, 0, 0, 0, 0, 12, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 11 WHERE ts.`SpellId` = 99; -- Druid Cure Poison
+SELECT DISTINCT ts.`TrainerId`, 8946, 1200, 0, 0, 0, 0, 0, 12, -1812 FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = 11 WHERE ts.`SpellId` = 99 AND ts.`VerifiedBuild` <> -1812; -- Druid Cure Poison
 
 -- 3) Class quests that teach a spell, and the quests before them in the chain, from the new level.
 DROP TEMPORARY TABLE IF EXISTS `tmp_temucraft_early_quests`;
@@ -2003,3 +2003,52 @@ INSERT INTO `mod_temucraft_early_spell_quest` (`SpellId`, `QuestId`) VALUES
 (28272, 12228), -- Mage Polymorph: Reacquiring the Magic [PH]
 (34767, 9737), -- Paladin Summon Charger: True Masters of the Light
 (34769, 9712); -- Paladin Summon Warhorse: The Thalassian Warhorse
+
+-- 5) Starting area class trainers (the small lists, spells up to level 6) also teach the spells that moved from level
+--    7-10 to 5 or lower, at the main list's price and level (copied from it; only while that row is at 5 or lower).
+--    Rows marked VerifiedBuild -1812.
+INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
+SELECT DISTINCT 2, ts.`SpellId`, ts.`MoneyCost`, ts.`ReqSkillLine`, ts.`ReqSkillRank`, ts.`ReqAbility1`, ts.`ReqAbility2`, ts.`ReqAbility3`, ts.`ReqLevel`, -1812
+FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = 2 AND t.`Type` = 0 AND t.`Requirement` = 1
+WHERE ts.`TrainerId` IN (1) AND ts.`ReqLevel` <= 5 AND ts.`SpellId` IN (284, 1715, 2687, 6546, 71, 355, 7386); -- Warrior: 7 spells
+INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
+SELECT DISTINCT 6, ts.`SpellId`, ts.`MoneyCost`, ts.`ReqSkillLine`, ts.`ReqSkillRank`, ts.`ReqAbility1`, ts.`ReqAbility2`, ts.`ReqAbility3`, ts.`ReqLevel`, -1812
+FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = 6 AND t.`Type` = 0 AND t.`Requirement` = 2
+WHERE ts.`TrainerId` IN (3, 4, 5) AND ts.`ReqLevel` <= 5 AND ts.`SpellId` IN (633, 853, 1022, 1152, 3127, 10290); -- Paladin: 6 spells
+INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
+SELECT DISTINCT 8, ts.`SpellId`, ts.`MoneyCost`, ts.`ReqSkillLine`, ts.`ReqSkillRank`, ts.`ReqAbility1`, ts.`ReqAbility2`, ts.`ReqAbility3`, ts.`ReqLevel`, -1812
+FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = 8 AND t.`Type` = 0 AND t.`Requirement` = 3
+WHERE ts.`TrainerId` IN (7) AND ts.`ReqLevel` <= 5 AND ts.`SpellId` IN (3127, 5116, 13165, 13549, 14260, 19883, 1515); -- Hunter: 7 spells
+INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
+SELECT DISTINCT 10, ts.`SpellId`, ts.`MoneyCost`, ts.`ReqSkillLine`, ts.`ReqSkillRank`, ts.`ReqAbility1`, ts.`ReqAbility2`, ts.`ReqAbility3`, ts.`ReqLevel`, -1812
+FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = 10 AND t.`Type` = 0 AND t.`Requirement` = 4
+WHERE ts.`TrainerId` IN (9) AND ts.`ReqLevel` <= 5 AND ts.`SpellId` IN (674, 2983, 5171, 5277, 6760, 6770); -- Rogue: 6 spells
+INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
+SELECT DISTINCT 12, ts.`SpellId`, ts.`MoneyCost`, ts.`ReqSkillLine`, ts.`ReqSkillRank`, ts.`ReqAbility1`, ts.`ReqAbility2`, ts.`ReqAbility3`, ts.`ReqLevel`, -1812
+FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = 12 AND t.`Type` = 0 AND t.`Requirement` = 5
+WHERE ts.`TrainerId` IN (11) AND ts.`ReqLevel` <= 5 AND ts.`SpellId` IN (139, 586, 594, 2006, 2053, 8092); -- Priest: 6 spells
+INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
+SELECT DISTINCT 15, ts.`SpellId`, ts.`MoneyCost`, ts.`ReqSkillLine`, ts.`ReqSkillRank`, ts.`ReqAbility1`, ts.`ReqAbility2`, ts.`ReqAbility3`, ts.`ReqLevel`, -1812
+FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = 15 AND t.`Type` = 0 AND t.`Requirement` = 7
+WHERE ts.`TrainerId` IN (14) AND ts.`ReqLevel` <= 5 AND ts.`SpellId` IN (324, 529, 5730, 8018, 8024, 8044, 8050, 8075, 36936); -- Shaman: 9 spells
+INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
+SELECT DISTINCT 17, ts.`SpellId`, ts.`MoneyCost`, ts.`ReqSkillLine`, ts.`ReqSkillRank`, ts.`ReqAbility1`, ts.`ReqAbility2`, ts.`ReqAbility3`, ts.`ReqLevel`, -1812
+FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = 17 AND t.`Type` = 0 AND t.`Requirement` = 8
+WHERE ts.`TrainerId` IN (16) AND ts.`ReqLevel` <= 5 AND ts.`SpellId` IN (118, 122, 205, 5143, 5505, 7300); -- Mage: 6 spells
+INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
+SELECT DISTINCT 32, ts.`SpellId`, ts.`MoneyCost`, ts.`ReqSkillLine`, ts.`ReqSkillRank`, ts.`ReqAbility1`, ts.`ReqAbility2`, ts.`ReqAbility3`, ts.`ReqLevel`, -1812
+FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = 32 AND t.`Type` = 0 AND t.`Requirement` = 9
+WHERE ts.`TrainerId` IN (31) AND ts.`ReqLevel` <= 5 AND ts.`SpellId` IN (696, 707, 980, 1120, 5782, 6201, 697); -- Warlock: 7 spells
+INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)
+SELECT DISTINCT 34, ts.`SpellId`, ts.`MoneyCost`, ts.`ReqSkillLine`, ts.`ReqSkillRank`, ts.`ReqAbility1`, ts.`ReqAbility2`, ts.`ReqAbility3`, ts.`ReqLevel`, -1812
+FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = 34 AND t.`Type` = 0 AND t.`Requirement` = 11
+WHERE ts.`TrainerId` IN (33) AND ts.`ReqLevel` <= 5 AND ts.`SpellId` IN (99, 339, 1058, 5186, 5232, 8924, 16689, 5487, 6795, 6807); -- Druid: 10 spells
+
+-- 6) Epic class mounts at 17 without Journeyman Riding: Charger (23214), Summon Charger (34767) and Dreadsteed (23161)
+--    no longer need Journeyman Riding (33391) at the trainer (ReqAbility) or in spell_required. The core casts a known
+--    mount without checking Riding, and the client does not check it either; the speed is the spell's own (100%).
+--    Other mounts keep their requirements.
+UPDATE `trainer_spell` SET `ReqAbility1` = 0 WHERE `SpellId` IN (23214, 34767, 23161) AND `ReqAbility1` = 33391;
+UPDATE `trainer_spell` SET `ReqAbility2` = 0 WHERE `SpellId` IN (23214, 34767, 23161) AND `ReqAbility2` = 33391;
+UPDATE `trainer_spell` SET `ReqAbility3` = 0 WHERE `SpellId` IN (23214, 34767, 23161) AND `ReqAbility3` = 33391;
+DELETE FROM `spell_required` WHERE `spell_id` IN (23214, 34767, 23161) AND `req_spell` = 33391;

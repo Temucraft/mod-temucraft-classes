@@ -23,7 +23,9 @@ MODULE_SET = {55001: 'Parachute', 36936: 'Totemic Recall', 6544: 'Heroic Leap', 
               96074: 'Call of the Pack'}
 # quest spells that need no trainer row and no quest skip
 SKIP_TOTEMS = {8071, 3599, 5394}      # the quests also give the totem item the spell needs
-HUNTER_GIVEN = {883, 2641, 6991, 982}  # given with the starting pet (TemucraftStartingPetGrant.cpp)
+HUNTER_GIVEN = {883, 2641, 6991, 982}
+EPIC_MOUNTS = (23214, 34767, 23161)    # Charger, Summon Charger, Dreadsteed: no Journeyman Riding needed
+MODULE_STARTER = {36936: (7, 5)}       # Totemic Recall: 10 -> 5 in mod_temucraft_class_tweaks.sql (Parachute is on every list)  # given with the starting pet (TemucraftStartingPetGrant.cpp)
 
 
 def main():
@@ -53,6 +55,11 @@ def main():
         stock[(c, sp)] = lvl
         teaches[c].add(sp)
         req[(c, sp)] |= {x for x in (a1, a2, a3) if x}
+    lists, max_lvl = defaultdict(set), defaultdict(int)
+    for r in ts:
+        lists[r[0]].add(r[1])
+        max_lvl[r[0]] = max(max_lvl[r[0]], r[8])
+    starter_rows = {}
     spell_req = defaultdict(set)
     for r in base('spell_required.sql', 'spell_required'):
         spell_req[r[0]].add(r[1])
@@ -195,7 +202,7 @@ def main():
     w(f'--    {ADDED_BUILD}). The quests still teach them; learning one at the trainer marks its quests done (TemucraftEarlySpells.cpp).')
     for (c, s), (P, price, nm) in sorted(sell.items()):
         w(f'INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)')
-        w(f'SELECT DISTINCT ts.`TrainerId`, {s}, {price}, 0, 0, 0, 0, 0, {P}, {ADDED_BUILD} FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = {c} WHERE ts.`SpellId` = {MARKER[c]}; -- {cname[c]} {nm}')
+        w(f'SELECT DISTINCT ts.`TrainerId`, {s}, {price}, 0, 0, 0, 0, 0, {P}, {ADDED_BUILD} FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = ts.`TrainerId` AND t.`Type` = 0 AND t.`Requirement` = {c} WHERE ts.`SpellId` = {MARKER[c]} AND ts.`VerifiedBuild` <> {ADDED_BUILD}; -- {cname[c]} {nm}')
     w('')
     w('-- 3) Class quests that teach a spell, and the quests before them in the chain, from the new level.')
     qvals = []
@@ -227,6 +234,32 @@ def main():
     sname = {int(q['SpellId']): f'{q["Class"]} {q["Spell"]}' for q in qrows}
     for i, (s, q) in enumerate(pairs):
         w(f'({s}, {q}){"," if i < len(pairs) - 1 else ";"} -- {sname[s]}: {titles[q].split(": ", 1)[1]}')
+    w('')
+    w('-- 5) Starting area class trainers (the small lists, spells up to level 6) also teach the spells that moved from level')
+    w('--    7-10 to 5 or lower, at the main list\'s price and level (copied from it; only while that row is at 5 or lower).')
+    w(f'--    Rows marked VerifiedBuild {ADDED_BUILD}.')
+    for cn, c in order:
+        mains = sorted(t for t in class_tr if class_tr[t] == c and MARKER[c] in lists[t])
+        starters = sorted(t for t in class_tr if class_tr[t] == c and MARKER[c] not in lists[t] and max_lvl[t] <= 6)
+        moved = sorted(s for (cc, s) in new if cc == c and 7 <= cur[(cc, s)] <= 10 and new[(cc, s)] <= 5)
+        moved += sorted(s for (cc, s), v in sell.items() if cc == c and v[0] <= 5)
+        moved += [s for s, (cc, lv) in MODULE_STARTER.items() if cc == c]
+        if not starters or not moved:
+            continue
+        starter_rows[cn] = (starters, len(moved))
+        for st in starters:
+            w(f'INSERT IGNORE INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`)')
+            w(f'SELECT DISTINCT {st}, ts.`SpellId`, ts.`MoneyCost`, ts.`ReqSkillLine`, ts.`ReqSkillRank`, ts.`ReqAbility1`, ts.`ReqAbility2`, ts.`ReqAbility3`, ts.`ReqLevel`, {ADDED_BUILD}')
+            w(f'FROM `trainer_spell` ts JOIN `trainer` t ON t.`Id` = {st} AND t.`Type` = 0 AND t.`Requirement` = {c}')
+            w(f'WHERE ts.`TrainerId` IN ({", ".join(map(str, mains))}) AND ts.`ReqLevel` <= 5 AND ts.`SpellId` IN ({", ".join(map(str, moved))}); -- {cn}: {len(moved)} spells')
+    w('')
+    w('-- 6) Epic class mounts at 17 without Journeyman Riding: Charger (23214), Summon Charger (34767) and Dreadsteed (23161)')
+    w('--    no longer need Journeyman Riding (33391) at the trainer (ReqAbility) or in spell_required. The core casts a known')
+    w('--    mount without checking Riding, and the client does not check it either; the speed is the spell\'s own (100%).')
+    w('--    Other mounts keep their requirements.')
+    for k in (1, 2, 3):
+        w(f'UPDATE `trainer_spell` SET `ReqAbility{k}` = 0 WHERE `SpellId` IN ({", ".join(map(str, EPIC_MOUNTS))}) AND `ReqAbility{k}` = 33391;')
+    w(f'DELETE FROM `spell_required` WHERE `spell_id` IN ({", ".join(map(str, EPIC_MOUNTS))}) AND `req_spell` = 33391;')
     open(os.path.join(a.out, 'db-world', 'base', 'mod_temucraft_early_spells.sql'), 'w', encoding='utf-8', newline='\n').write('\n'.join(L) + '\n')
 
     R = []
@@ -263,6 +296,11 @@ def main():
     w('')
     w('DELETE FROM `mod_temucraft_early_spell_quest`;')
     w('')
+    w('-- epic class mounts: Journeyman Riding needed again (the starting area rows went with VerifiedBuild above)')
+    w('UPDATE `trainer_spell` SET `ReqAbility2` = 33391 WHERE `SpellId` IN (23214, 23161) AND `ReqAbility2` = 0;')
+    w('UPDATE `trainer_spell` SET `ReqAbility1` = 33391 WHERE `SpellId` = 34767 AND `ReqAbility1` = 0;')
+    w('INSERT IGNORE INTO `spell_required` (`spell_id`, `req_spell`) VALUES (23214, 33391), (34767, 33391), (23161, 33391);')
+    w('')
     w('-- levels set by other mod-temucraft-classes files (their pre-early-spells values)')
     w('UPDATE `trainer_spell` SET `ReqLevel` = 10 WHERE `SpellId` = 55001 AND `VerifiedBuild` = -1811 AND `ReqLevel` = 5;   -- Parachute')
     w('UPDATE `trainer_spell` SET `ReqLevel` = 10 WHERE `SpellId` = 36936 AND `ReqLevel` = 5;   -- Totemic Recall')
@@ -277,6 +315,7 @@ def main():
     print('dependency fixes:', [(cname[c], name[(c, s)], o, n_) for c, s, o, n_ in fixed])
     print('sold at the trainer:', [(cname[c], v[2], v[0], v[1]) for (c, s), v in sorted(sell.items())])
     print('quests moved:', len(quest_target), 'skip map:', {sname[s]: sorted(v) for s, v in skip_map.items()})
+    print('starting area lists:', starter_rows)
     print('problems:', problems)
 
 

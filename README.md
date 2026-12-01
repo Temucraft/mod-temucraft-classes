@@ -93,7 +93,7 @@ for the 9 classes (never Death Knight). `data/sql/db-world/base/mod_temucraft_ea
   17; Power Word: Barrier 20, Stonewall Slam 13, Overloaded Blast ranks 16-70, Elune's Arrow ranks 13-71 (C++ and conf).
 - **Quest spells.** Class quests that teach a spell, and the class quests before them in their chain, start at the new
   level (206 quests). The spells only those quests taught are also sold at the main class trainer from the new level
-  (16 spells, rows with `VerifiedBuild` -1812): Defensive Stance, Taunt, Sunder Armor (5), Berserker Stance (15),
+  (16 spells, rows with `VerifiedBuild` -1812; the starting area lists get the level 5 ones too): Defensive Stance, Taunt, Sunder Armor (5), Berserker Stance (15),
   Redemption (11), Tame Beast (5), Polymorph: Pig (20), Summon Voidwalker (5), Summon Succubus (13), Summon Felhunter
   (15), Inferno (19), Ritual of Doom (20), Bear Form, Growl, Maul (5) and Cure Poison (12). Not sold: Summon Imp and the
   hunter pet spells (given at the start), the first totems (their quests also give the totem item they need; only the
@@ -103,9 +103,15 @@ for the 9 classes (never Death Knight). `data/sql/db-world/base/mod_temucraft_ea
   of those spells another way (trainer, a bot's level up, a GM) and has none of its quests in the log or done, the
   quests of their class and race that teach it are marked done without rewards, with the quests before them in the
   chain, so later quests still unlock. Doing the quest gives nothing extra. The list is `mod_temucraft_early_spell_quest`.
-- **Class mounts** follow the rule: Summon Warhorse and Summon Felsteed at 13, Charger, Summon Charger and Dreadsteed at
-  17 at the trainer, their level 60 quests at 20. The trainer rows of Charger, Summon Charger and Dreadsteed still need
-  Journeyman Riding (33391), which this module does not move.
+- **Class mounts** follow the rule: Summon Warhorse and Summon Felsteed at 13 (their learn spells also teach Apprentice
+  Riding), Charger, Summon Charger and Dreadsteed at 17 at the trainer, their level 60 quests at 20. Those three epic
+  class mounts no longer need Journeyman Riding (33391): the trainer `ReqAbility` and the `spell_required` rows are
+  dropped. The core casts a known mount without checking Riding and the client does not check it either; their speed
+  is the spell's own. Other mounts keep their requirements.
+- **Starting area trainers.** The small class trainer lists of the starting areas (trainers 2, 6, 8, 10, 12, 15, 17, 32,
+  34) also teach the spells that moved from level 7-10 to 5 or lower (6 to 10 per class, Totemic Recall and the level 5
+  quest spells included), copied from the main list with its price and level (`VerifiedBuild` -1812).
+  mod-temucraft-auto-learn reads every Type 0 trainer, so it sees them too (one entry per spell).
 - **Bots** get the same levels with `Playerbots.TemucraftEarlySpells` in our mod-playerbots fork; otherwise they learn
   from the trainer lists like players.
 - **Off / revert.** With `Temucraft.Classes.EarlySpells = 0` the SQL still applies (levels and trainer rows); only the

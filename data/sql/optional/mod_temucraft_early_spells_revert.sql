@@ -1897,6 +1897,11 @@ DROP TEMPORARY TABLE `tmp_temucraft_early_quests`;
 
 DELETE FROM `mod_temucraft_early_spell_quest`;
 
+-- epic class mounts: Journeyman Riding needed again (the starting area rows went with VerifiedBuild above)
+UPDATE `trainer_spell` SET `ReqAbility2` = 33391 WHERE `SpellId` IN (23214, 23161) AND `ReqAbility2` = 0;
+UPDATE `trainer_spell` SET `ReqAbility1` = 33391 WHERE `SpellId` = 34767 AND `ReqAbility1` = 0;
+INSERT IGNORE INTO `spell_required` (`spell_id`, `req_spell`) VALUES (23214, 33391), (34767, 33391), (23161, 33391);
+
 -- levels set by other mod-temucraft-classes files (their pre-early-spells values)
 UPDATE `trainer_spell` SET `ReqLevel` = 10 WHERE `SpellId` = 55001 AND `VerifiedBuild` = -1811 AND `ReqLevel` = 5;   -- Parachute
 UPDATE `trainer_spell` SET `ReqLevel` = 10 WHERE `SpellId` = 36936 AND `ReqLevel` = 5;   -- Totemic Recall
