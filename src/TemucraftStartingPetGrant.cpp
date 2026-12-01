@@ -16,6 +16,15 @@
 // so this never runs twice for it. New characters are marked on their first login without being touched.
 // Bots are skipped (no open socket, the same test as RangedAutoAttack.cpp); they are not marked, so a bot character
 // that a person logs in later is still handled.
+//
+// New characters (first login, Temucraft.ClassChanges.StartingPetReady, default 1): the pet is not out, but the
+// character knows how to call it and the button is on the action bar.
+//  - Warlocks know Summon Imp (learned if missing) and get it in the first free main action bar slot. The Imp is not
+//    summoned (mod_temucraft_classes_starting_pets.sql no longer casts it). With the option at 0 the Imp is summoned
+//    as before.
+//  - Hunters keep the pet F-128 makes, but it is dismissed (the same as pressing Dismiss Pet: saved, not in a stable
+//    slot), so Call Pet brings it out. Call Pet goes in the first free main action bar slot.
+//  This runs a moment after the first login, so it also works when F-128's own first login script runs after ours.
 
 #include "Chat.h"
 #include "Config.h"
@@ -54,6 +63,7 @@ namespace
     uint32 const FALLBACK_BEASTS[] = { 299, 1984, 3098 };
 
     bool sEnable = true;
+    bool sPetReady = true;
 
     bool IsBot(Player* player)
     {
@@ -130,6 +140,58 @@ namespace
         return pet;
     }
 
+    // Puts the spell in the first free slot of the main action bar (buttons 0 to 11), unless it is on a bar already
+    void AddToActionBar(Player* player, uint32 spell)
+    {
+        if (!player->HasSpell(spell))
+            return;
+
+        for (uint8 button = 0; button < MAX_ACTION_BUTTONS; ++button)
+            if (ActionButton const* actionButton = player->GetActionButton(button))
+                if (actionButton->GetType() == ACTION_BUTTON_SPELL && actionButton->GetAction() == spell)
+                    return;
+
+        for (uint8 button = 0; button < 12; ++button)
+        {
+            if (player->GetActionButton(button))
+                continue;
+
+            if (player->addActionButton(button, spell, ACTION_BUTTON_SPELL))
+                player->SendActionButtons(1);
+            return;
+        }
+    }
+
+    void MakeStartingPetReady(Player* player)
+    {
+        if (player->getClass() == CLASS_WARLOCK)
+        {
+            if (!player->HasSpell(SPELL_SUMMON_IMP))
+                player->learnSpell(SPELL_SUMMON_IMP);
+
+            if (!sPetReady)
+            {
+                // The old way: the Imp is out from the start
+                if (!player->GetPet())
+                    player->CastSpell(player, SPELL_SUMMON_IMP, true);
+                return;
+            }
+
+            AddToActionBar(player, SPELL_SUMMON_IMP);
+            return;
+        }
+
+        if (!sPetReady || player->getClass() != CLASS_HUNTER)
+            return;
+
+        // F-128 made a pet: dismiss it, so it waits for Call Pet
+        if (Pet* pet = player->GetPet())
+            if (pet->getPetType() == HUNTER_PET)
+                player->RemovePet(pet, PET_SAVE_NOT_IN_SLOT);
+
+        AddToActionBar(player, SPELL_CALL_PET);
+    }
+
     void MarkDone(Player* player)
     {
         CharacterDatabase.Execute("INSERT IGNORE INTO `mod_temucraft_classes_pet_grant` (`guid`) VALUES ({})", player->GetGUID().GetCounter());
@@ -144,6 +206,7 @@ public:
     void OnAfterConfigLoad(bool /*reload*/) override
     {
         sEnable = sConfigMgr->GetOption<bool>("Temucraft.ClassChanges.StartingPetGrant.Enable", true);
+        sPetReady = sConfigMgr->GetOption<bool>("Temucraft.ClassChanges.StartingPetReady", true);
     }
 };
 
@@ -239,9 +302,40 @@ public:
     }
 };
 
+// New hunters and warlocks: the pet is not out, but the summon or Call Pet button is on the action bar
+class TemucraftStartingPetReady_Player : public PlayerScript
+{
+public:
+    TemucraftStartingPetReady_Player() : PlayerScript("TemucraftStartingPetReady_Player", { PLAYERHOOK_ON_FIRST_LOGIN }) { }
+
+    void OnPlayerFirstLogin(Player* player) override
+    {
+        uint8 const playerClass = player->getClass();
+        if (playerClass != CLASS_WARLOCK && playerClass != CLASS_HUNTER)
+            return;
+
+        // Bots keep their pet out
+        if (IsBot(player))
+        {
+            if (playerClass == CLASS_WARLOCK && !player->HasSpell(SPELL_SUMMON_IMP))
+                player->learnSpell(SPELL_SUMMON_IMP);
+            return;
+        }
+
+        // A moment later: other first login scripts (F-128's pet) have run by then. The event belongs to the player,
+        // so it goes away with it.
+        player->m_Events.AddEventAtOffset([player]()
+        {
+            if (player->IsInWorld())
+                MakeStartingPetReady(player);
+        }, 500ms);
+    }
+};
+
 void AddTemucraftStartingPetGrantScripts()
 {
     new TemucraftStartingPetGrant_World();
     new TemucraftStartingPetGrant_Player();
+    new TemucraftStartingPetReady_Player();
     new TemucraftStartingPetGrant_Delete();
 }

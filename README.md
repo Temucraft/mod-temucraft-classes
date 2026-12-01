@@ -6,7 +6,7 @@ Class changes: new talents and their scripts, new racials, and reagents as a pla
 - **57 new talents** across all classes (Talent.dbc 2286-2342, spells 95100-95271), placed in free spots of the stock trees. Scripted ones include Bloom, Templar's Bulwark, Lone Wolf, Focused Fire, Predatory Discipline, Lingering Rage, Demonic Energies, Demonic Brand, Bane of Havoc, Unsealed Wrath, Light's Vigil, Arcane Wrath and Spearing Strike.
 - **New racials** (learned with the racial skill): Ruthless, Big Game Hunter, Artisan's Precision, Shatter Curse, Rapid Regeneration, Elune's Light, Eureka!, Touch of the Grave.
 - **Racial bonuses at their best** (`Temucraft.Racials.BestBonuses`): every passive racial bonus at the strongest it ever was, versions combined (Cultivation +15 Herbalism and +25 Deftness), 29 racials the 3.3.5 client never had (Might of the Mountain, Touch of Elune, Plainsrunning, Jack of All Trades...). Table and details: [docs/racials.md](docs/racials.md).
-- **Starting pets:** new warlocks start with their Imp out. Older hunters and warlocks get theirs once on their next login (see below).
+- **Starting pets:** new warlocks know Summon Imp and new hunters have their pet (dismissed), with Summon Imp or Call Pet on the action bar; the pet is not out at the start (`Temucraft.ClassChanges.StartingPetReady`). Older hunters and warlocks get theirs once on their next login (see below).
 - **Reagents as a choice:** 120 class spells have their reagents back; each player picks with `.temucraft reagents on|off` (server default in the config).
 - **Early spells** (rank A): class spells come earlier, the level 60 ones by level 20, and spells only class quests taught are also sold at the class trainer (see below).
 
@@ -61,8 +61,10 @@ Part of the Temucraft modules for AzerothCore 3.3.5a.
 
 ## Starting pets for older characters
 
-New warlocks start with Summon Imp cast (`playercreateinfo_cast_spell`, `mod_temucraft_classes_starting_pets.sql`), and new
-hunters with their race's pet (modpak F-128 in mod-worgoblin-high-elf). `src/TemucraftStartingPetGrant.cpp` gives the same
+New warlocks know Summon Imp and new hunters get their race's pet (modpak F-128 in mod-worgoblin-high-elf). With
+`Temucraft.ClassChanges.StartingPetReady` (default 1) the pet is not out at the start: a moment after the first login the
+hunter's pet is dismissed (as with Dismiss Pet, so Call Pet brings it out) and Summon Imp or Call Pet goes in the first
+free slot of the main action bar. At 0 the Imp is summoned and the hunter's pet stays out, as before. `src/TemucraftStartingPetGrant.cpp` gives the same
 to characters made before that, once, on login (`Temucraft.ClassChanges.StartingPetGrant.Enable`, default 1):
 
 - A warlock that doesn't know Summon Imp learns it.

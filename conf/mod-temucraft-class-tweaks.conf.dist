@@ -161,6 +161,8 @@ Temucraft.ClassReworks.SliceAndDiceBleeds = 1
 #    Temucraft.ClassChanges.DemonicEmpowerment     Also empowers Infernal, Doomguard and an enslaved demon. 1
 #    Temucraft.ClassChanges.StartingPetGrant.Enable  Once per character, on login: warlocks without Summon Imp learn it, hunters
 #                                           with no pet at all (stable included) get their race's starting pet (F-128). 1
+#    Temucraft.ClassChanges.StartingPetReady       New warlocks and hunters: the pet is not out at the start, but they know
+#                                           Summon Imp / Call Pet and it is on the action bar. 0 = the pet is out. 1
 
 Temucraft.ClassChanges.Enable = 1
 Temucraft.ClassChanges.WeaponMasteries = 1
@@ -180,6 +182,7 @@ Temucraft.ClassChanges.LightwellCharges = 15
 Temucraft.ClassChanges.Banes = 1
 Temucraft.ClassChanges.DemonicEmpowerment = 1
 Temucraft.ClassChanges.StartingPetGrant.Enable = 1
+Temucraft.ClassChanges.StartingPetReady = 1
 
 ########################################
 # New class spells (TemucraftNewClassSpells.cpp)
