@@ -21,6 +21,7 @@
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "SpellAuraEffects.h"
+#include "TemucraftSettingsRegistry.h"
 #include "Tokenize.h"
 #include "WorldSession.h"
 
@@ -75,6 +76,44 @@ namespace
         for (uint8 i = 0; i < 3; ++i)
             if (player->GetUInt32Value(PLAYER_NO_REAGENT_COST_1 + i) != mask[i])
                 player->SetUInt32Value(PLAYER_NO_REAGENT_COST_1 + i, mask[i]);
+    }
+
+    // the player's choice (.temucraft reagents on|off, or the Temucraft Settings window)
+    void SetReagents(Player* player, bool use)
+    {
+        {
+            std::lock_guard lock(sLock);
+            State& state = sStates[player->GetGUID().GetCounter()];
+            state.chosen = true;
+            state.use = use;
+        }
+        CharacterDatabase.Execute("REPLACE INTO `mod_temucraft_character_setting` (`guid`, `setting`, `value`) VALUES ({}, 'reagents', {})",
+            player->GetGUID().GetCounter(), use ? 1 : 0);
+        ApplyMask(player);
+    }
+
+    // in the Temucraft Settings window (mod-temucraft-player-settings): Gameplay > Class spells use reagents
+    void RegisterReagentChoice()
+    {
+        TemucraftChoice c;
+        c.id = "reagents";
+        c.category = "gameplay";
+        c.order = 30;
+        c.module = "mod-temucraft-classes";
+        c.labelText = 8;
+        c.label = "Class spells use reagents";
+        c.tipText = 9;
+        c.tip = "On: portals, greater blessings, Arcane Brilliance, soul shards ... need their reagents. Off: they need none. Saved for this character.";
+        c.type = TemucraftChoiceType::Bool;
+        c.since = 1;
+        c.permission = 102050;
+        c.shown = [](Player*) { return reagents.enable; };
+        c.changeable = [](Player*) { return reagents.allowChoice; };
+        c.get = [](Player* player) { return UsesReagents(player) ? 1.0f : 0.0f; };
+        c.defaultValue = [](Player*) { return reagents.defaultUse ? 1.0f : 0.0f; };
+        c.source = [](Player*) { return std::string("character"); };
+        c.set = [](Player* player, float value) { SetReagents(player, value >= 0.5f); return std::string(); };
+        TemucraftRegisterChoice(std::move(c));
     }
 }
 
@@ -158,15 +197,7 @@ public:
             return true;
         }
         bool use = *choice == "on";
-        {
-            std::lock_guard lock(sLock);
-            State& state = sStates[player->GetGUID().GetCounter()];
-            state.chosen = true;
-            state.use = use;
-        }
-        CharacterDatabase.Execute("REPLACE INTO `mod_temucraft_character_setting` (`guid`, `setting`, `value`) VALUES ({}, 'reagents', {})",
-            player->GetGUID().GetCounter(), use ? 1 : 0);
-        ApplyMask(player);
+        SetReagents(player, use);
         handler->PSendSysMessage(TemucraftModuleText("mod-temucraft-classes", handler, 5, "|cffffcc00Reagents:|r {}"), use ? "on. Your class spells use their reagents (portals, greater "
             "blessings, Arcane Brilliance, soul shards...)." : "off. Your class spells need no reagents.");
         return true;
@@ -206,4 +237,5 @@ void AddTemucraftReagentsScripts()
     new TemucraftReagents_Commands();
     new TemucraftReagents_World();
     new TemucraftReagents_Delete();
+    RegisterReagentChoice();
 }

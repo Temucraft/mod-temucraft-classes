@@ -141,9 +141,17 @@ before; it is safe to run again.
 
 ## Shared headers
 
-`TemucraftPlayerSettings.h`, `TemucraftModuleText.h`, `TemucraftAddonMessage.h` and `TemucraftLocked.h` in `src/` and its subfolders are shared with other Temucraft modules and must stay the same everywhere (all modules
+`TemucraftPlayerSettings.h`, `TemucraftModuleText.h`, `TemucraftAddonMessage.h`, `TemucraftSettingsRegistry.h` and `TemucraftLocked.h` in `src/` and its subfolders are shared with other Temucraft modules and must stay the same everywhere (all modules
 share one include path). `_tools\check_shared_headers.py` checks the copies (`--fix` copies the canonical one over
-them). This module holds the canonical `TemucraftLocked.h`; the canonical `TemucraftPlayerSettings.h` is in mod-temucraft-player-settings, `TemucraftModuleText.h` is in mod-temucraft, `TemucraftAddonMessage.h` is in mod-temucraft-client-version. Change the canonical copy, then run the check with `--fix`.
+them). This module holds the canonical `TemucraftLocked.h`; the canonical `TemucraftPlayerSettings.h` is in mod-temucraft-player-settings, `TemucraftModuleText.h` is in mod-temucraft, `TemucraftAddonMessage.h` is in mod-temucraft-client-version, `TemucraftSettingsRegistry.h` is in mod-temucraft-player-settings. Change the canonical copy, then run the check with `--fix`.
+
+## Temucraft Settings window
+
+The reagents choice (`.temucraft reagents on|off`) is also a switch in the client's Temucraft Settings window
+(Gameplay > Class spells use reagents, id `reagents`), registered in `TemucraftReagents.cpp` through
+`TemucraftSettingsRegistry.h`. Same checks as the command: `Temucraft.Reagents.Enable` (hidden when off),
+`Temucraft.Reagents.AllowChoice` (locked when 0), RBAC 102050. Its label and tooltip are texts 8 and 9 in
+`module_string`. Without mod-temucraft-player-settings nothing reads it.
 
 ## Also in this module
 

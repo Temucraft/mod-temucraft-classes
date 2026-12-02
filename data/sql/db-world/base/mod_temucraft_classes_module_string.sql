@@ -7,4 +7,6 @@ INSERT INTO `module_string` (`module`, `id`, `string`) VALUES
 ('mod-temucraft-classes', 4, 'This server decides that for everyone.'),
 ('mod-temucraft-classes', 5, '|cffffcc00Reagents:|r {}'),
 ('mod-temucraft-classes', 6, '|cffffcc00Temucraft:|r you learned Summon Imp, the first demon every warlock now starts with.'),
-('mod-temucraft-classes', 7, '|cffffcc00Temucraft:|r every hunter now starts with a pet, so {} has joined you. Call Pet, Dismiss Pet, Revive Pet and Feed Pet are in your spellbook.');
+('mod-temucraft-classes', 7, '|cffffcc00Temucraft:|r every hunter now starts with a pet, so {} has joined you. Call Pet, Dismiss Pet, Revive Pet and Feed Pet are in your spellbook.'),
+('mod-temucraft-classes', 8, 'Class spells use reagents'),
+('mod-temucraft-classes', 9, 'On: portals, greater blessings, Arcane Brilliance, soul shards ... need their reagents. Off: they need none. Saved for this character.');
