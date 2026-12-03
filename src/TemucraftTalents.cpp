@@ -9,6 +9,10 @@
  * Batch 4: Predatory Discipline, Spearing Strike, Arcane Wrath, Light's Vigil, Unsealed Wrath, Bane of Havoc,
  *   Demonic Energies, Demonic Brand, Lingering Rage (below).
  * The rest (Heating Up, Touch of the Grave, Reckless Swings, ...) is spell data plus spell_proc rows in data/sql.
+ * Class fixes (2026-12-03, below): Heating Up is used up by Pyroblast, Touch of the Grave leaves crowd control alone,
+ *   Summon Hawk's hawk (its own AI, scales with the hunter, leaves with Dismiss Pet, no longer replaces the pet),
+ *   Oath of Light lasts an hour, and strong procs (Fingers of Frost, Clearcasting, Brain Freeze, Omen of Clarity) roll
+ *   once per AoE wave and once per Arcane Missiles.
  */
 
 #include "TemucraftLocked.h"
@@ -25,6 +29,11 @@
 #include "ObjectAccessor.h"
 #include "SpellMgr.h"
 #include "UnitScript.h"
+#include "CreatureScript.h"
+#include "DBCStores.h"
+#include "ScriptedCreature.h"
+#include "TemporarySummon.h"
+#include <list>
 
 #include <unordered_map>
 
@@ -44,6 +53,9 @@ namespace
         float havocRange = 60.0f, havocSplash = 0.15f;
         int32 brandPerRank = 10;
         uint32 lingeringRageMs = 2000;
+        bool graveSkipsCrowdControl = true;
+        bool oneRollPerWave = true;
+        float hawkApPercent = 0.40f, hawkDamagePerLevel = 1.5f;
     } talents;
 }
 
@@ -487,6 +499,266 @@ public:
         talents.havocSplash = sConfigMgr->GetOption<float>("Temucraft.Talents.BaneOfHavoc.SplashPercent", 15.0f) / 100.0f;
         talents.brandPerRank = sConfigMgr->GetOption<int32>("Temucraft.Talents.DemonicBrand.PercentPerRank", 10);
         talents.lingeringRageMs = sConfigMgr->GetOption<uint32>("Temucraft.Talents.LingeringRage.SecondsPerRank", 2) * IN_MILLISECONDS;
+        talents.graveSkipsCrowdControl = sConfigMgr->GetOption<bool>("Temucraft.Talents.TouchOfTheGrave.SkipCrowdControl", true);
+        talents.oneRollPerWave = sConfigMgr->GetOption<bool>("Temucraft.Talents.OneProcRollPerWave", true);
+        talents.hawkApPercent = std::max(0.0f, sConfigMgr->GetOption<float>("Temucraft.Talents.SummonHawk.AttackPowerPercent", 40.0f)) / 100.0f;
+        talents.hawkDamagePerLevel = std::max(0.0f, sConfigMgr->GetOption<float>("Temucraft.Talents.SummonHawk.DamagePerLevel", 1.5f));
+    }
+};
+
+// ---- class fixes (2026-12-03) --------------------------------------------------------------------
+namespace
+{
+    constexpr uint32 SPELL_HEATING_UP_BUFF = 95144;   // -25% Pyroblast cast time a stack, 3 stacks
+    constexpr uint32 SPELL_SUMMON_HAWK = 95235;
+    constexpr uint32 NPC_TALENT_HAWK = 601990;
+    constexpr uint32 SPELL_OATH_OF_LIGHT = 95236;
+    constexpr uint32 SPELL_DISMISS_PET = 2641;
+    constexpr int32 SUMMON_PROPERTIES_GUARDIAN = 61;   // ally guardian (Feral Spirit's): not the hunter's pet slot
+
+    // Mechanics of crowd control that damage breaks (or that ends after some damage, like roots and fear)
+    constexpr uint64 BREAKABLE_CC_MECHANICS = (1ULL << MECHANIC_DISORIENTED) | (1ULL << MECHANIC_FEAR) |
+        (1ULL << MECHANIC_ROOT) | (1ULL << MECHANIC_SLEEP) | (1ULL << MECHANIC_FREEZE) | (1ULL << MECHANIC_KNOCKOUT) |
+        (1ULL << MECHANIC_POLYMORPH) | (1ULL << MECHANIC_SHACKLE) | (1ULL << MECHANIC_SAPPED) | (1ULL << MECHANIC_TURN);
+
+    // The talent spell data changes are read straight from the config: spells load before the world scripts'
+    // config hook runs on some setups. A restart applies a changed value.
+    void TuneTalentSpell(SpellInfo* spell)
+    {
+        switch (spell->Id)
+        {
+            case SPELL_HEATING_UP_BUFF:
+                // one charge: the first Pyroblast that uses the cast time bonus uses up the buff (all stacks)
+                if (sConfigMgr->GetOption<bool>("Temucraft.Talents.HeatingUp.UsedByPyroblast", true))
+                    spell->ProcCharges = 1;
+                break;
+            case SPELL_SUMMON_HAWK:
+                // The spell's summon properties were the "pet" kind: the hawk took the hunter's pet slot and sent the
+                // real pet away. As an ally guardian it fights beside the pet.
+                // It also had "dismiss the pet first" (attribute 0x1), which sent the pet away at every cast.
+                if (sConfigMgr->GetOption<bool>("Temucraft.Talents.SummonHawk.Fixes", true))
+                {
+                    spell->AttributesEx &= ~SPELL_ATTR1_DISMISS_PET_FIRST;
+                    for (SpellEffectInfo& effect : spell->_GetEffects())
+                        if (effect.Effect == SPELL_EFFECT_SUMMON && effect.MiscValue == int32(NPC_TALENT_HAWK))
+                        {
+                            effect.MiscValueB = SUMMON_PROPERTIES_GUARDIAN;
+                            effect.BasePoints = 0;   // the effect value is the number of hawks for these properties: 1
+                        }
+                }
+                break;
+            case SPELL_OATH_OF_LIGHT:
+            {
+                uint32 const minutes = sConfigMgr->GetOption<uint32>("Temucraft.Talents.OathOfLight.Minutes", 60);
+                if (!minutes)
+                    break;
+                int32 const ms = int32(minutes * MINUTE * IN_MILLISECONDS);
+                for (uint32 i = 0; i < sSpellDurationStore.GetNumRows(); ++i)
+                    if (SpellDurationEntry const* d = sSpellDurationStore.LookupEntry(i))
+                        if (d->Duration[0] == ms && d->Duration[2] == ms)
+                        {
+                            spell->DurationEntry = d;
+                            break;
+                        }
+                break;
+            }
+            default:
+                break;
+        }
+    }
+}
+
+class TemucraftTalents_SpellData : public GlobalScript
+{
+public:
+    TemucraftTalents_SpellData() : GlobalScript("TemucraftTalents_SpellData", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* spell) override
+    {
+        TuneTalentSpell(spell);
+    }
+};
+
+// Touch of the Grave (95148): no drain on a target held by crowd control that damage would break (Polymorph, Sap,
+// Fear, Hex, Freezing Trap, Repentance, Blind, roots...).
+class spell_temucraft_touch_of_the_grave : public AuraScript
+{
+    PrepareAuraScript(spell_temucraft_touch_of_the_grave);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        if (!talents.graveSkipsCrowdControl)
+            return true;
+        Unit* target = eventInfo.GetActionTarget();
+        if (!target)
+            return true;
+        if (target->HasAuraWithMechanic(BREAKABLE_CC_MECHANICS))
+            return false;
+        for (auto const& [id, app] : target->GetAppliedAuras())
+            if (!app->IsPositive() && (app->GetBase()->GetSpellInfo()->AuraInterruptFlags & AURA_INTERRUPT_FLAG_TAKE_DAMAGE))
+                return false;
+        return true;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_temucraft_touch_of_the_grave::CheckProc);
+    }
+};
+
+// One proc roll per wave: an AoE spell (Blizzard tick, Arcane Explosion, Flamestrike, Hurricane...) that hits 20
+// targets rolls once, not 20 times, and Arcane Missiles rolls once per cast, not once per missile. On Fingers of Frost,
+// Arcane Concentration, Brain Freeze and Omen of Clarity (spell_script_names).
+class spell_temucraft_one_roll_per_wave : public AuraScript
+{
+    PrepareAuraScript(spell_temucraft_one_roll_per_wave);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        if (!talents.oneRollPerWave)
+            return true;
+        Unit* actor = eventInfo.GetActor();
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        if (!actor || !procSpell)
+            return true;   // melee swings and the like: as before
+
+        // A single-target missile from a channel (Arcane Missiles): one roll for the whole channel.
+        if (SpellInfo const* channel = procSpell->GetTriggeredByAuraSpellInfo())
+            if (channel->IsChanneled() && !procSpell->GetSpellInfo()->IsAffectingArea())
+                if (Aura const* aura = actor->GetAura(channel->Id, actor->GetGUID()))
+                {
+                    int32 const left = aura->GetDuration();
+                    bool const same = aura == _channel && left <= _channelLeft;
+                    _channel = aura;
+                    _channelLeft = left;
+                    return !same;
+                }
+
+        // Everything that lands in the same server update is one wave.
+        uint64 const now = uint64(GameTime::GetGameTimeMS().count());
+        if (_rolled && now == _waveTime)
+            return false;
+        _rolled = true;
+        _waveTime = now;
+        return true;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_temucraft_one_roll_per_wave::CheckProc);
+    }
+
+private:
+    bool _rolled = false;
+    uint64 _waveTime = 0;
+    Aura const* _channel = nullptr;
+    int32 _channelLeft = 0;
+};
+
+// Summon Hawk's hawk (creature 601990): attacks the hunter's target whatever the pet's stance, picks up the hunter's
+// target when idle, follows the hunter otherwise. Only one hawk per hunter. Its damage follows the hunter's ranged
+// attack power: Temucraft.Talents.SummonHawk.* (weapon damage per level and a share of the hunter's attack power).
+struct npc_temucraft_hawk : public ScriptedAI
+{
+    npc_temucraft_hawk(Creature* creature) : ScriptedAI(creature) { }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        Unit* owner = summoner ? summoner->ToUnit() : nullptr;
+        if (!owner)
+            return;
+        me->SetReactState(REACT_AGGRESSIVE);
+
+        std::list<Creature*> hawks;
+        owner->GetAllMinionsByEntry(hawks, me->GetEntry());
+        for (Creature* hawk : hawks)
+            if (hawk != me)
+                if (TempSummon* summon = hawk->ToTempSummon())
+                    summon->UnSummon();
+
+        // damage: weapon 75%-125% of DamagePerLevel x level, plus AttackPowerPercent of the hunter's ranged attack power
+        float const level = float(me->GetLevel());
+        me->SetAttackTime(BASE_ATTACK, BASE_ATTACK_TIME);
+        me->SetBaseWeaponDamage(BASE_ATTACK, MINDAMAGE, level * talents.hawkDamagePerLevel * 0.75f);
+        me->SetBaseWeaponDamage(BASE_ATTACK, MAXDAMAGE, level * talents.hawkDamagePerLevel * 1.25f);
+        me->SetStatFlatModifier(UNIT_MOD_ATTACK_POWER, TOTAL_VALUE, owner->GetTotalAttackPowerValue(RANGED_ATTACK) * talents.hawkApPercent);
+        me->UpdateAttackPowerAndDamage();
+
+        if (Unit* target = OwnerTarget(owner))
+            AttackStart(target);
+    }
+
+    // it only fights what the hunter fights: no pulling of creatures it passes
+    void MoveInLineOfSight(Unit* /*who*/) override { }
+
+    void EnterEvadeMode(EvadeReason /*why*/) override
+    {
+        // never run home like a wild creature: back to the hunter
+        me->AttackStop();
+        me->CombatStop(true);
+        if (Unit* owner = me->GetOwner())
+            me->GetMotionMaster()->MoveFollow(owner, PET_FOLLOW_DIST, PET_FOLLOW_ANGLE);
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        Unit* owner = me->GetOwner();
+        if (!owner || !owner->IsAlive())
+        {
+            if (TempSummon* summon = me->ToTempSummon())
+                summon->UnSummon();
+            return;
+        }
+
+        if (_checkTimer <= diff)
+        {
+            _checkTimer = 500;
+            Unit* victim = me->GetVictim();
+            if (!victim || !victim->IsAlive() || !me->IsValidAttackTarget(victim))
+            {
+                if (Unit* target = OwnerTarget(owner))
+                    AttackStart(target);
+                else if (victim || me->GetMotionMaster()->GetCurrentMovementGeneratorType() != FOLLOW_MOTION_TYPE)
+                    EnterEvadeMode(EVADE_REASON_NO_HOSTILES);
+            }
+        }
+        else
+            _checkTimer -= diff;
+
+        if (me->GetVictim())
+            DoMeleeAttackIfReady();
+    }
+
+private:
+    uint32 _checkTimer = 500;
+
+    Unit* OwnerTarget(Unit* owner) const
+    {
+        Unit* target = owner->GetVictim();
+        if (!target)
+            if (Player* player = owner->ToPlayer())
+                target = player->GetSelectedUnit();
+        if (target && target->IsAlive() && target != me && owner->IsValidAttackTarget(target) && me->IsValidAttackTarget(target))
+            return target;
+        return nullptr;
+    }
+};
+
+// Dismiss Pet also sends Summon Hawk's hawk away
+class TemucraftTalents_DismissHawk : public PlayerScript
+{
+public:
+    TemucraftTalents_DismissHawk() : PlayerScript("TemucraftTalents_DismissHawk", { PLAYERHOOK_ON_SPELL_CAST }) { }
+
+    void OnPlayerSpellCast(Player* player, Spell* spell, bool /*skipCheck*/) override
+    {
+        if (!player || !spell || spell->GetSpellInfo()->Id != SPELL_DISMISS_PET || player->getClass() != CLASS_HUNTER)
+            return;
+        std::list<Creature*> hawks;
+        player->GetAllMinionsByEntry(hawks, NPC_TALENT_HAWK);
+        for (Creature* hawk : hawks)
+            if (TempSummon* summon = hawk->ToTempSummon())
+                summon->UnSummon();
     }
 };
 
@@ -505,4 +777,9 @@ void AddTemucraftTalentsScripts()
     RegisterSpellScript(spell_temucraft_unsealed_wrath);
     RegisterSpellScript(spell_temucraft_bane_of_havoc);
     RegisterSpellScript(spell_temucraft_demonic_energies_tap);
+    new TemucraftTalents_SpellData();
+    RegisterSpellScript(spell_temucraft_touch_of_the_grave);
+    RegisterSpellScript(spell_temucraft_one_roll_per_wave);
+    RegisterCreatureAI(npc_temucraft_hawk);
+    new TemucraftTalents_DismissHawk();
 }

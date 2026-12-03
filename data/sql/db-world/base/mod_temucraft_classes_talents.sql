@@ -107,11 +107,11 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (@ClassSpell+183, 0, 5, 0, 8388608, 0, 87376, 0, 1, 0, 0, 0, 0, 100, 0, 0),
 (@ClassSpell+185, 0, 5, 0, 8388608, 0, 87376, 0, 1, 0, 0, 0, 0, 100, 0, 0),
 (@ClassSpell+188, 0, 6, 2048, 0, 0, 87376, 0, 1, 0, 0, 0, 0, 100, 0, 0);
--- Summon Hawk's hawk: a guardian that fights for 18 sec (owl model)
+-- Summon Hawk's hawk: a guardian that fights for 18 sec (owl model); AI npc_temucraft_hawk (TemucraftTalents.cpp)
 DELETE FROM `creature_template` WHERE `entry` = @TalentCreature;
 DELETE FROM `creature_template_model` WHERE `CreatureID` = @TalentCreature;
 INSERT INTO `creature_template` (`entry`, `name`, `subname`, `minlevel`, `maxlevel`, `faction`, `npcflag`, `speed_walk`, `speed_run`, `unit_class`, `unit_flags`, `type`, `AIName`, `MovementType`, `HealthModifier`, `DamageModifier`, `RegenHealth`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
-(@TalentCreature, 'Hawk', '', 1, 80, 35, 0, 1, 1.42857, 1, 0, 1, '', 0, 0.5, 0.5, 1, 0, '', 0);
+(@TalentCreature, 'Hawk', '', 1, 80, 35, 0, 1, 1.42857, 1, 0, 1, '', 0, 0.5, 0.5, 1, 0, 'npc_temucraft_hawk', 0);
 INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`)
 SELECT @TalentCreature, 0, `CreatureDisplayID`, 1, 1, 0 FROM `creature_template_model` WHERE `CreatureID` = 1995 AND `Idx` = 0;
 

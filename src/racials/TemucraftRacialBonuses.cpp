@@ -23,6 +23,7 @@
 // Gathering stats (Deftness, Finesse, Perception) of racials are in mod-temucraft-professions
 // (mod_temucraft_profession_racial).
 
+#include "Battleground.h"
 #include "Chat.h"
 #include "Config.h"
 #include "Creature.h"
@@ -89,6 +90,7 @@ namespace
         bool resistancePerLevel = true;
         int32 stunResist = 25;
         int32 plainsMax = 60;
+        bool plainsBattlegroundRules = true;   // no Plainsrunning with a flag, none in the preparation room
         uint32 embracePeriod = 15;   // Entropic Embrace: seconds in combat between rolls
         int32 embraceChance = 40;    // chance of each roll
         uint32 embraceGuarantee = 4; // this roll always succeeds after the ones before it missed (0 = never)
@@ -101,6 +103,7 @@ namespace
         settings.resistancePerLevel = sConfigMgr->GetOption<bool>("Temucraft.Racials.BestBonuses.ResistancePerLevel", true);
         settings.stunResist = std::clamp(sConfigMgr->GetOption<int32>("Temucraft.Racials.BestBonuses.StunResistChance", 25), 0, 100);
         settings.plainsMax = std::clamp(sConfigMgr->GetOption<int32>("Temucraft.Racials.BestBonuses.PlainsrunningMax", 60), 0, 200);
+        settings.plainsBattlegroundRules = sConfigMgr->GetOption<bool>("Temucraft.Racials.BestBonuses.PlainsrunningBattlegroundRules", true);
         settings.embracePeriod = std::clamp<uint32>(sConfigMgr->GetOption<uint32>("Temucraft.Racials.BestBonuses.EntropicEmbracePeriod", 15), 1, 3600);
         settings.embraceChance = std::clamp(sConfigMgr->GetOption<int32>("Temucraft.Racials.BestBonuses.EntropicEmbraceChance", 40), 0, 100);
         settings.embraceGuarantee = std::min<uint32>(sConfigMgr->GetOption<uint32>("Temucraft.Racials.BestBonuses.EntropicEmbraceGuarantee", 4), 100);
@@ -222,6 +225,25 @@ namespace
             player->HasRestFlag(REST_FLAG_IN_FACTION_AREA);
     }
 
+    // Battleground flags (Warsong Gulch: Silverwing Flag, Warsong Flag; Eye of the Storm: Netherstorm Flag) and the
+    // preparation buffs before a battleground or arena starts
+    constexpr uint32 BG_FLAG_AURAS[] = { 23333, 23335, 34976 };
+    constexpr uint32 SPELL_BG_PREPARATION = 44521, SPELL_ARENA_PREPARATION = 32727;
+
+    // Plainsrunning is off while carrying a battleground flag and doesn't build up before the gates open
+    bool PlainsrunningBlocked(Player* player)
+    {
+        if (!settings.plainsBattlegroundRules || !player->InBattleground())
+            return false;
+        for (uint32 aura : BG_FLAG_AURAS)
+            if (player->HasAura(aura))
+                return true;
+        if (player->HasAura(SPELL_BG_PREPARATION) || player->HasAura(SPELL_ARENA_PREPARATION))
+            return true;
+        Battleground* bg = player->GetBattleground();
+        return bg && bg->GetStatus() != STATUS_IN_PROGRESS;
+    }
+
     void SetAmount(Player* player, uint32 spell, uint8 index, int32 amount)
     {
         if (AuraEffect* eff = player->GetAuraEffect(spell, index))
@@ -262,7 +284,7 @@ namespace
         if (player->HasSpell(SPELL_PLAINSRUNNING))
         {
             bool const onFoot = player->isMoving() && !player->IsMounted() && !player->IsInFlight() && !player->IsFlying() &&
-                !player->GetVehicle() && !player->IsInWater();
+                !player->GetVehicle() && !player->IsInWater() && !PlainsrunningBlocked(player);
             uint8 const most = uint8(settings.plainsMax / 2);
             st.plains = onFoot ? std::min<uint8>(most, st.plains + 1) : 0;
             SetAmount(player, SPELL_PLAINSRUNNING, EFFECT_0, st.plains * 2);

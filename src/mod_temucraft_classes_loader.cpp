@@ -7,6 +7,7 @@ void AddTemucraftTalentPointsScripts();
 void AddTemucraftStartingPetGrantScripts();
 void AddTemucraftAoECapScripts();
 void AddTemucraftEarlySpellsScripts();
+void AddTemucraftClassFixesScripts();
 
 void Addmod_temucraft_class_tweaksScripts();
 void Addmod_temucraft_new_spellsScripts();
@@ -23,6 +24,7 @@ void Addmod_temucraft_classesScripts()
     AddTemucraftStartingPetGrantScripts();   // older hunters and warlocks get their starting pet once
     AddTemucraftAoECapScripts();   // AoE target caps (Temucraft.Classes.AoECap)
     AddTemucraftEarlySpellsScripts();   // early spells: quests marked done when their spell is learned another way
+    AddTemucraftClassFixesScripts();   // class fixes and feel changes (2026-12-03): Sap, demon armors, creature stun DR, pets, consumables
     Addmod_temucraft_class_tweaksScripts();   // was mod-temucraft-class-tweaks
     Addmod_temucraft_new_spellsScripts();   // was mod-temucraft-new-spells
     Addmod_temucraft_racialsScripts();   // was mod-temucraft-racials

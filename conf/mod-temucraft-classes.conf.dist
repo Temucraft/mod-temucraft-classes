@@ -140,6 +140,47 @@ Temucraft.Talents.DemonicBrand.PercentPerRank = 10
 Temucraft.Talents.LingeringRage.SecondsPerRank = 2
 
 #
+#    Temucraft.Talents.HeatingUp.UsedByPyroblast
+#        Description: Heating Up (95144, -25% Pyroblast cast time a stack) is used up by the first Pyroblast that
+#                     gets its bonus. 0 = it stays for its 20 sec. Needs a restart.
+#        Default:     1
+#
+#    Temucraft.Talents.TouchOfTheGrave.SkipCrowdControl
+#        Description: Touch of the Grave (Undead) does not drain a target held by crowd control that damage breaks
+#                     (Polymorph, Sap, Fear, Hex, Freezing Trap, Repentance, Blind, roots...).
+#        Default:     1
+#
+#    Temucraft.Talents.OneProcRollPerWave
+#        Description: Fingers of Frost, Arcane Concentration (Clearcasting), Brain Freeze and Omen of Clarity roll
+#                     once per AoE wave (a Blizzard or Hurricane tick, an Arcane Explosion, a Flamestrike tick...),
+#                     not once per target hit, and once per Arcane Missiles cast, not once per missile.
+#        Default:     1
+#
+#    Temucraft.Talents.SummonHawk.Fixes
+#        Description: Summon Hawk (95235): the hawk is a guardian beside the pet (it used to take the pet's place
+#                     and send the pet away), one hawk at a time. Needs a restart.
+#        Default:     1
+#
+#    Temucraft.Talents.SummonHawk.AttackPowerPercent
+#    Temucraft.Talents.SummonHawk.DamagePerLevel
+#        Description: The hawk's damage: its attack power is this percent of the hunter's ranged attack power, and
+#                     its weapon hits for 75% to 125% of DamagePerLevel x its level (one hit every 2 sec).
+#        Default:     40, 1.5
+#
+#    Temucraft.Talents.OathOfLight.Minutes
+#        Description: Oath of Light (95236) lasts this many minutes (the client's tooltip says 60, patch-T).
+#                     0 = the spell's own 5 minutes. Needs a restart.
+#        Default:     60
+
+Temucraft.Talents.HeatingUp.UsedByPyroblast = 1
+Temucraft.Talents.TouchOfTheGrave.SkipCrowdControl = 1
+Temucraft.Talents.OneProcRollPerWave = 1
+Temucraft.Talents.SummonHawk.Fixes = 1
+Temucraft.Talents.SummonHawk.AttackPowerPercent = 40
+Temucraft.Talents.SummonHawk.DamagePerLevel = 1.5
+Temucraft.Talents.OathOfLight.Minutes = 60
+
+#
 #    Temucraft.SpellInfo.Enable
 #        Description: Answer the client's spell tooltip questions: your bonuses (damage, cooldown, cost, cast
 #                     time), the talents and other effects that change the spell, and its crit chance and crit

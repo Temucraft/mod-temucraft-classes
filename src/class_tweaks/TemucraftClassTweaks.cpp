@@ -67,6 +67,69 @@ namespace
     // Parachute (taught by every class trainer from level 5): its cooldown shrinks as the player levels.
     constexpr uint32 SPELL_PARACHUTE = 55001;
 
+    // Druid utility in forms (Temucraft.ClassTweaks.DruidFormUtility): cast in Cat, Bear, Dire Bear and Travel Form
+    // without leaving it. Innervate, Remove Curse, Abolish Poison, Cure Poison, Mark of the Wild, Gift of the Wild and
+    // Thorns (all ranks); Nature's Grasp could already be cast in Cat and Bear Form and now also in Travel Form. Heals
+    // and Rebirth stay caster-only. The client's Spell.dbc (patch-T) has the same Stances and attributes, so the
+    // buttons are not greyed and the client does not shift out first.
+    constexpr uint32 FORM_BITS_CAT = 0x1, FORM_BITS_TRAVEL = 0x4, FORM_BITS_BEAR = 0x10, FORM_BITS_DIRE_BEAR = 0x80;
+    std::unordered_set<uint32> const DRUID_FORM_UTILITY = {
+        29166,                                                                  // Innervate
+        2782, 2893, 8946,                                                       // Remove Curse, Abolish Poison, Cure Poison
+        1126, 5232, 6756, 5234, 8907, 9884, 9885, 26990, 48469,                 // Mark of the Wild 1-9
+        21849, 21850, 26991, 48470,                                             // Gift of the Wild 1-4
+        467, 782, 1075, 8914, 9756, 9910, 26992, 53307,                         // Thorns 1-8
+    };
+    std::unordered_set<uint32> const DRUID_TRAVEL_UTILITY = {
+        16689, 16810, 16811, 16812, 16813, 17329, 27009, 53312,                 // Nature's Grasp 1-8
+    };
+
+    void OpenDruidFormSpell(SpellInfo* spell)
+    {
+        uint32 forms = 0;
+        if (DRUID_FORM_UTILITY.count(spell->Id))
+            forms = FORM_BITS_CAT | FORM_BITS_TRAVEL | FORM_BITS_BEAR | FORM_BITS_DIRE_BEAR;
+        else if (DRUID_TRAVEL_UTILITY.count(spell->Id))
+            forms = FORM_BITS_TRAVEL;
+        if (!forms)
+            return;
+        // CheckShapeshift: a form in Stances may cast; with Stances set, "also without a form" needs ATTR2 (Moonkin and
+        // Tree of Life count as no form); other forms (Aquatic, Flight, Ghost Wolf...) still can't cast.
+        spell->Stances |= forms;
+        spell->StancesNot &= ~forms;
+        spell->AttributesEx2 |= SPELL_ATTR2_ALLOW_WHILE_NOT_SHAPESHIFTED;
+        spell->Attributes &= ~SPELL_ATTR0_NOT_SHAPESHIFTED;
+    }
+
+    // Druid forms, part B: Moonfire in Bear and Dire Bear Form (Temucraft.ClassTweaks.DruidMoonfireInBear; Tree of Life
+    // still can't cast it), and heals and Rebirth in Moonkin Form (Temucraft.ClassTweaks.DruidMoonkinHeals; Bear stays
+    // without heals). Moonkin counts as "no form" for casting: only StancesNot kept these out. Same rows in patch-T.
+    constexpr uint32 FORM_BITS_MOONKIN = 0x40000000;
+    std::unordered_set<uint32> const DRUID_MOONFIRE = {
+        8921, 8924, 8925, 8926, 8927, 8928, 8929, 9833, 9834, 9835, 26987, 26988, 48462, 48463,   // Moonfire 1-14
+    };
+    std::unordered_set<uint32> const DRUID_MOONKIN_HEALS = {
+        5185, 5186, 5187, 5188, 5189, 6778, 8903, 9758, 9888, 9889, 25297, 26978, 26979, 48377, 48378,   // Healing Touch 1-15
+        8936, 8938, 8939, 8940, 8941, 9750, 9856, 9857, 9858, 26980, 48442, 48443,                       // Regrowth 1-12
+        774, 1058, 1430, 2090, 2091, 3627, 8910, 9839, 9840, 9841, 25299, 26981, 26982, 48440, 48441,    // Rejuvenation 1-15
+        50464,                                                                                           // Nourish
+        33763, 48450, 48451,                                                                             // Lifebloom 1-3
+        20484, 20739, 20742, 20747, 20748, 26994, 48477,                                                 // Rebirth 1-7
+    };
+
+    void OpenDruidFormSpellsB(SpellInfo* spell, bool moonfireInBear, bool moonkinHeals)
+    {
+        if (moonfireInBear && DRUID_MOONFIRE.count(spell->Id))
+        {
+            spell->Stances |= FORM_BITS_BEAR | FORM_BITS_DIRE_BEAR;
+            spell->StancesNot &= ~(FORM_BITS_BEAR | FORM_BITS_DIRE_BEAR);
+            spell->AttributesEx2 |= SPELL_ATTR2_ALLOW_WHILE_NOT_SHAPESHIFTED;
+            spell->Attributes &= ~SPELL_ATTR0_NOT_SHAPESHIFTED;
+        }
+        if (moonkinHeals && DRUID_MOONKIN_HEALS.count(spell->Id))
+            spell->StancesNot &= ~FORM_BITS_MOONKIN;
+    }
+
     // The healing ticks of Tranquility, ranks 1-7.
     std::unordered_set<uint32> const TRANQUILITY_HEALS = { 44203, 44205, 44206, 44207, 44208, 48444, 48445 };
 
@@ -237,6 +300,16 @@ namespace
 
         if (!IsClassFamily(spell->SpellFamilyName))
             return;
+
+        // Druid utility castable in forms; read straight from the config (spells load before the world scripts'
+        // config hook runs on some setups)
+        static bool const druidFormUtility = sConfigMgr->GetOption<bool>("Temucraft.ClassTweaks.DruidFormUtility", true);
+        if (druidFormUtility && spell->SpellFamilyName == SPELLFAMILY_DRUID)
+            OpenDruidFormSpell(spell);
+        static bool const moonfireInBear = sConfigMgr->GetOption<bool>("Temucraft.ClassTweaks.DruidMoonfireInBear", true);
+        static bool const moonkinHeals = sConfigMgr->GetOption<bool>("Temucraft.ClassTweaks.DruidMoonkinHeals", true);
+        if (spell->SpellFamilyName == SPELLFAMILY_DRUID)
+            OpenDruidFormSpellsB(spell, moonfireInBear, moonkinHeals);
 
         // Party auras, shouts, totems and party-wide talent auras reach the whole raid.
         if (settings.raidWideAuras)

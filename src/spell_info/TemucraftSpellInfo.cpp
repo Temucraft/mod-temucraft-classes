@@ -21,6 +21,8 @@
 //       (names separated by ','; the 1.4.0 client reads only this one and ignores the rest)
 //   "V~<spell id>~<values>"   base and final values, "key:base:final" separated by ',' (only those that differ)
 //   "C~<spell id>~<values>"   the same for stock 3.3.5 -> this server (our class changes), if any
+//   "X~<spell id>~<text>"     an extra line as it is: "Chance per swing: 23% (main hand), 17% (off hand)" for a spell
+//                             whose proc is procs-per-minute (Maelstrom Weapon, Unbridled Wrath, Omen of Clarity...)
 //   "T~<spell id>~<kind>~<name>~<rank>~<max rank>~<mods>" one per talent (kind t), glyph (g) or other effect (o);
 //       mods are "<SpellModOp>:<f|p>:<value>" separated by ',' (f = flat, p = percent), rank 0 when not a talent
 //   "E~<spell id>"            the end of the answer
@@ -202,6 +204,21 @@ namespace
         return s;
     }
 
+    // A procs-per-minute talent's real chance per swing with the weapons in hand (same formula as the proc itself:
+    // weapon speed x procs per minute / 60, after spell mods on procs per minute)
+    std::string PerSwingChance(Player* player, SpellInfo const* info)
+    {
+        SpellProcEntry const* proc = sSpellMgr->GetSpellProcEntry(info->Id);
+        if (!proc || proc->ProcsPerMinute <= 0.0f || !(proc->ProcFlags ? proc->ProcFlags : info->ProcFlags))
+            return {};
+        auto pct = [](float chance) { return Acore::StringFormat("{:.1f}%", std::min(chance, 100.0f)); };
+        float const main = player->GetPPMProcChance(player->GetAttackTime(BASE_ATTACK), proc->ProcsPerMinute, info);
+        std::string text = "Chance per swing: " + pct(main);
+        if (player->HasOffhandWeaponForAttack())
+            text += " (main hand), " + pct(player->GetPPMProcChance(player->GetAttackTime(OFF_ATTACK), proc->ProcsPerMinute, info)) + " (off hand)";
+        return text;
+    }
+
     void Answer(Player* player, uint32 spellId)
     {
         SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId);
@@ -335,6 +352,9 @@ namespace
         std::string changed = StockValues(player, info);
         if (!changed.empty())
             TemucraftAddonSend(player, PREFIX, Acore::StringFormat("C~{}~{}", spellId, changed));
+        std::string perSwing = PerSwingChance(player, info);
+        if (!perSwing.empty())
+            TemucraftAddonSend(player, PREFIX, Acore::StringFormat("X~{}~{}", spellId, perSwing));
 
         // talents first (by name), then glyphs, then the rest
         std::stable_sort(order.begin(), order.end(), [&](uint32 a, uint32 b)

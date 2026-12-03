@@ -97,6 +97,90 @@ Temucraft.ClassTweaks.NoDaze = "1604,15571,35955,51372,135016,1201861"
 
 Temucraft.ClassTweaks.SmartTranquility = 1
 
+#
+#    Temucraft.ClassTweaks.DruidFormUtility
+#        Description: Innervate, Remove Curse, Abolish Poison, Cure Poison, Mark of the Wild, Gift of the Wild and
+#                     Thorns (all ranks) can be cast in Cat, Bear, Dire Bear and Travel Form without leaving it;
+#                     Nature's Grasp also in Travel Form. Heals and Rebirth stay caster-only. The client needs the
+#                     same change in its Spell.dbc (patch-T, tools/client_class_fixes.py), or it shifts out first.
+#                     Needs a restart.
+#        Default:     1
+
+Temucraft.ClassTweaks.DruidFormUtility = 1
+
+#
+#    Temucraft.ClassTweaks.DruidMoonfireInBear
+#        Description: Moonfire (all ranks) can be cast in Bear and Dire Bear Form without leaving it. Tree of Life
+#                     still can't cast it. Same client change in patch-T. Needs a restart.
+#        Default:     1
+#
+#    Temucraft.ClassTweaks.DruidMoonkinHeals
+#        Description: Healing Touch, Regrowth, Rejuvenation, Nourish, Lifebloom and Rebirth (all ranks) can be cast
+#                     in Moonkin Form without leaving it. Bear and Cat Form still can't heal. Same client change in
+#                     patch-T. Needs a restart.
+#        Default:     1
+
+Temucraft.ClassTweaks.DruidMoonfireInBear = 1
+Temucraft.ClassTweaks.DruidMoonkinHeals = 1
+
+#
+#    Temucraft.ClassTweaks.SapNoSkillGain
+#        Description: Sap gives no weapon skill-ups.
+#        Default:     1
+#
+#    Temucraft.ClassTweaks.DemonArmorOffOnTalentReset
+#        Description: Demon Skin, Demon Armor and Fel Armor end when talents are reset or the spec is switched, so
+#                     a Demonic Aegis bonus can't stay on the armor after the talent is gone.
+#        Default:     1
+#
+#    Temucraft.ClassTweaks.CreatureStunDiminishing
+#        Description: Stuns from creatures on players have diminishing returns too (the next ones within 15 sec
+#                     last half, then a quarter, then the player is immune for a while). Stuns from players on
+#                     creatures already have them. Stuns from bosses are left out.
+#        Default:     1
+#
+#    Temucraft.ClassTweaks.TwoHandedSpecHoly
+#        Description: Two-Handed Weapon Specialization (paladin) also adds to Holy damage (Seals, Judgements,
+#                     Exorcism...) while a two-handed weapon is equipped. Needs a restart.
+#        Default:     1
+
+Temucraft.ClassTweaks.SapNoSkillGain = 1
+Temucraft.ClassTweaks.DemonArmorOffOnTalentReset = 1
+Temucraft.ClassTweaks.CreatureStunDiminishing = 1
+Temucraft.ClassTweaks.TwoHandedSpecHoly = 1
+
+#
+#    Temucraft.ClassTweaks.Pets.WarlockHealthPercent
+#    Temucraft.ClassTweaks.Pets.WarlockDamagePercent
+#    Temucraft.ClassTweaks.Pets.ImpDamagePercent
+#    Temucraft.ClassTweaks.Pets.HunterHealthPercent
+#    Temucraft.ClassTweaks.Pets.HunterDamagePercent
+#        Description: Stronger pets, in percent: maximum health of warlock demons and hunter pets, and all damage
+#                     they deal (melee, spells, damage over time). The Imp (Firebolt) has its own damage value.
+#                     0 = unchanged.
+#        Default:     15, 5, 15, 10, 5
+#
+#    Temucraft.ClassTweaks.Pets.HealthAuraSpell
+#        Description: The hidden aura that carries the pet health bonus ("Maximum health increased by $s1%").
+#        Default:     115408
+
+Temucraft.ClassTweaks.Pets.WarlockHealthPercent = 15
+Temucraft.ClassTweaks.Pets.WarlockDamagePercent = 5
+Temucraft.ClassTweaks.Pets.ImpDamagePercent = 15
+Temucraft.ClassTweaks.Pets.HunterHealthPercent = 10
+Temucraft.ClassTweaks.Pets.HunterDamagePercent = 5
+Temucraft.ClassTweaks.Pets.HealthAuraSpell = 115408
+
+#
+#    Temucraft.ClassTweaks.Consumables.Percent
+#        Description: Food, drinks, bandages and healing / mana potions restore this much more, in percent.
+#                     Healthstones and other items are left alone. The PTR client's tooltips show +25%
+#                     (tools/client_class_fixes.py); another value here makes the tooltips differ. 0 = unchanged.
+#                     Needs a restart.
+#        Default:     25
+
+Temucraft.ClassTweaks.Consumables.Percent = 25
+
 ########################################
 # mod-temucraft-class-reworks
 ########################################
